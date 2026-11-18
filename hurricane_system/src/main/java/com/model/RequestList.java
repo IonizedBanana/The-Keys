@@ -37,7 +37,7 @@ public class RequestList {
 
   public boolean isSaved(Request request) {
     if(request == null) {
-      throw new IllegalArgumentException("cant check null request");
+      return false;
     }
     HashMap<UUID, Request> tempReq = DataReader.getRequests();
     return tempReq.get(request.getId()) != null;
