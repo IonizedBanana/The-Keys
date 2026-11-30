@@ -9,7 +9,6 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
-import com.model.*;
 
 /**
  * Controls the login screen.
@@ -36,7 +35,7 @@ public class LoginController {
         }
 
         if (HurricaneApplication.getInstance().login(username, password)) {
-            App.setRoot("home");
+            App.setRoot(NavController.homePage(HurricaneApplication.getInstance().getCurrentUser()));
         } else {
             errorLabel.setText("Incorrect username or password.");
             passwordField.clear();

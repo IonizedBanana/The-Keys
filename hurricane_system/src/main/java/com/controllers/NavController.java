@@ -13,10 +13,12 @@ import com.model.Shelter;
 import com.model.location.Address;
 import com.model.location.MapTools;
 import com.model.users.User;
+import com.model.users.UserType;
 
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -79,10 +81,39 @@ public class NavController {
         setActive(requestsLink, page == Page.REQUESTS);
         setActive(accountLink, page == Page.ACCOUNT);
 
-        // no point offering "New Request" while already making one
-        boolean onNewRequest = page == Page.NEW_REQUEST;
-        newRequestButton.setVisible(!onNewRequest);
-        newRequestButton.setManaged(!onNewRequest);
+        // no point offering "New Request" while already making one, and only victims can make them
+        boolean isVictim = HurricaneApplication.getInstance().isType(UserType.VICTIM);
+        show(newRequestButton, isVictim && page != Page.NEW_REQUEST);
+        show(requestsLink, isVictim);
+    }
+
+    /**
+     * Picks the screen a user lands on after signing in, which depends on their account type.
+     *
+     * @param user the signed in user (null goes back to the landing screen)
+     * @return the fxml name to pass to App.setRoot
+     */
+    static String homePage(User user) {
+        if (user == null || user.getType() == null) {
+            return "landing";
+        }
+        switch (user.getType()) {
+            case VOLUNTEER:
+                return "volunteer-home";
+            case DISPATCHER:
+                return "dispatcher-home";
+            case SHELTER_WORKER:
+                return "shelterworker-home";
+            case ADMIN:
+                return "admin-home";
+            default:
+                return "home";
+        }
+    }
+
+    private static void show(Node node, boolean visible) {
+        node.setVisible(visible);
+        node.setManaged(visible);
     }
 
     /**
@@ -106,7 +137,7 @@ public class NavController {
 
     @FXML
     private void goHome() throws IOException {
-        App.setRoot("home");
+        App.setRoot(homePage(HurricaneApplication.getInstance().getCurrentUser()));
     }
 
     @FXML

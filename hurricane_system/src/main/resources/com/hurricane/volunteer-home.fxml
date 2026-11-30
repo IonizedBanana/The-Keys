@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Placeholder home for volunteers until their real screens are built -->
+<BorderPane xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.controllers.RoleHomeController">
+   <top>
+      <fx:include fx:id="nav" source="nav.fxml" />
+   </top>
+   <center>
+      <ScrollPane fitToWidth="true">
+         <content>
+            <VBox spacing="24.0">
+               <padding>
+                  <Insets bottom="40.0" left="48.0" right="48.0" top="32.0" />
+               </padding>
+               <children>
+                  <VBox spacing="6.0">
+                     <children>
+                        <HBox alignment="CENTER_LEFT" spacing="12.0">
+                           <children>
+                              <Label fx:id="greetingLabel" styleClass="h1" />
+                              <Label text="VOLUNTEER" styleClass="tag, tag-info" />
+                           </children>
+                        </HBox>
+                        <Label text="Thanks for helping. Here&#x27;s what&#x27;s happening near you." styleClass="text-secondary" />
+                     </children>
+                  </VBox>
+
+                  <!-- filled in by RoleHomeController -->
+                  <HBox fx:id="statsRow" spacing="12.0" />
+
+                  <VBox spacing="12.0">
+                     <children>
+                        <Label text="Your tools" styleClass="h2" />
+                        <HBox spacing="20.0">
+                           <children>
+                              <VBox spacing="10.0" styleClass="card" HBox.hgrow="ALWAYS" prefWidth="0.0">
+                                 <children>
+                                    <HBox alignment="CENTER_LEFT">
+                                       <children>
+                                          <Label text="Open Requests" styleClass="h3" />
+                                          <Region HBox.hgrow="ALWAYS" />
+                                          <Label text="COMING SOON" styleClass="tag, tag-neutral" />
+                                       </children>
+                                    </HBox>
+                                    <Label text="Browse requests near you, with the ones that match your expertise first." styleClass="text-secondary" wrapText="true" />
+                                 </children>
+                              </VBox>
+                              <VBox spacing="10.0" styleClass="card" HBox.hgrow="ALWAYS" prefWidth="0.0">
+                                 <children>
+                                    <HBox alignment="CENTER_LEFT">
+                                       <children>
+                                          <Label text="My Assignment" styleClass="h3" />
+                                          <Region HBox.hgrow="ALWAYS" />
+                                          <Label text="COMING SOON" styleClass="tag, tag-neutral" />
+                                       </children>
+                                    </HBox>
+                                    <Label text="Follow the request you&#x27;ve taken on, with the party&#x27;s details and directions." styleClass="text-secondary" wrapText="true" />
+                                 </children>
+                              </VBox>
+                              <VBox spacing="10.0" styleClass="card" HBox.hgrow="ALWAYS" prefWidth="0.0">
+                                 <children>
+                                    <HBox alignment="CENTER_LEFT">
+                                       <children>
+                                          <Label text="Volunteer Profile" styleClass="h3" />
+                                          <Region HBox.hgrow="ALWAYS" />
+                                          <Label text="COMING SOON" styleClass="tag, tag-neutral" />
+                                       </children>
+                                    </HBox>
+                                    <Label text="Add licenses and certifications, pick your fields of expertise and set when you&#x27;re available." styleClass="text-secondary" wrapText="true" />
+                                 </children>
+                              </VBox>
+                           </children>
+                        </HBox>
+                     </children>
+                  </VBox>
+               </children>
+            </VBox>
+         </content>
+      </ScrollPane>
+   </center>
+</BorderPane>

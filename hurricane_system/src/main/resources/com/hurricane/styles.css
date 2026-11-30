@@ -748,3 +748,28 @@
 .dialog-pane .header-panel {
     -fx-background-color: -sk-surface-raised;
 }
+
+/* ======================================================================
+ * Account verification
+ * ====================================================================== */
+
+.verify-spinner {
+    -fx-progress-color: -sk-primary;
+}
+
+.verify-done {
+    -fx-text-fill: -sk-success;
+    -fx-font-size: 40px;
+    -fx-font-weight: bold;
+}
+
+/* a step's dot turns into a green check once it passes */
+.verify-step {
+    -fx-text-fill: -sk-text-muted;
+    -fx-font-weight: bold;
+    -fx-min-width: 16px;
+}
+
+.verify-step.done {
+    -fx-text-fill: -sk-success;
+}
