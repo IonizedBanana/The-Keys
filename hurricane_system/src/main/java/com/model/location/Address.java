@@ -72,4 +72,13 @@ public class Address {
   public boolean isWithin(Address address, int distance) {
     return getDistanceTo(address) < distance;
   }
+
+  public boolean equals(Address address) {
+    if (address.zip != null) {
+      return this.city.equals(address.city) && this.state.equals(address.state) && this.street.equals(address.street)
+          && this.zip.equals(address.zip);
+    } else {
+      return this.city.equals(address.city) && this.state.equals(address.state);
+    }
+  }
 }
