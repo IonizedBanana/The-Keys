@@ -417,6 +417,9 @@ public class HurricaneApplication {
      * @return the user, or null if they can't be found
      */
     public User getRequester(Request request) {
+        if (request == null) {
+            return null;
+        }
         return request.getRequesteeUser();
     }
 
@@ -428,6 +431,9 @@ public class HurricaneApplication {
      * @return the whole party, empty if the request wasn't made by a victim
      */
     public ArrayList<Victim.Person> getParty(Request request) {
+        if (request == null) {
+            return new ArrayList<Victim.Person>();
+        }
         User user = request.getRequesteeUser();
         if (user instanceof Victim && ((Victim) user).getParty() != null) {
             return ((Victim) user).getFullParty();

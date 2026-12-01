@@ -119,13 +119,11 @@ public class HurricaneListTest {
         theHurricane.addImpactArea(area);
         System.out.println(theHurricane.getImpactArea().size());
 
-        // If "area" gets redefined, it gets stored, even though the attributes are equal
-        // test passes if "area" is not redefined, so the !impactArea.contains(address) might be the problem 
+        // a new Address with the same attributes is a duplicate, so the list shouldn't grow
+        int sizeBefore = theHurricane.getImpactArea().size();
         area = new Address("Charleston", "SC");
-        System.out.println(theHurricane.getImpactArea().size());
         theHurricane.addImpactArea(area);
-        System.out.println(theHurricane.getImpactArea().size());
-        assertFalse(theHurricane.getImpactArea().contains(area));
+        assertTrue(theHurricane.getImpactArea().size() == sizeBefore);
     }
     @Test
     public void testUpdateAddress() {
@@ -154,14 +152,18 @@ public class HurricaneListTest {
     public void testSeverityOutOfRange() {
         Hurricane h = new Hurricane("Hurricane Hurricane", ((byte) 6), new Address("Charleston", "SC"));
         HurricaneList.getInstance().addHurricane(h);
-        assertFalse(HurricaneList.getInstance().getHurricaneList().get("Hurricane Hurricane").getCategory() == 6);
+        // a rejected hurricane isn't in the list at all, unless testSeverityValid added a valid one first
+        Hurricane added = HurricaneList.getInstance().getHurricaneList().get("Hurricane Hurricane");
+        assertFalse(added != null && added.getCategory() == 6);
     }
 
     @Test 
     public void testSeverityNegative() {
         Hurricane h = new Hurricane("Hurricane Hurricane", ((byte) -1), new Address("Charleston", "SC"));
         HurricaneList.getInstance().addHurricane(h);
-        assertFalse(HurricaneList.getInstance().getHurricaneList().get("Hurricane Hurricane").getCategory() == -1);
+        // a rejected hurricane isn't in the list at all, unless testSeverityValid added a valid one first
+        Hurricane added = HurricaneList.getInstance().getHurricaneList().get("Hurricane Hurricane");
+        assertFalse(added != null && added.getCategory() == -1);
     }
 
     @Test

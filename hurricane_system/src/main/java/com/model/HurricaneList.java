@@ -22,7 +22,16 @@ public class HurricaneList {
     return hurricanes.get(name);
   }
 
+  /**
+   * Adds a hurricane to the list. Ignores null hurricanes and ones without a
+   * name or with a category outside 1 to 5 (see Hurricane.isValid()).
+   *
+   * @param hurricane the hurricane to add
+   */
   public void addHurricane(Hurricane hurricane) {
+    if (hurricane == null || !hurricane.isValid()) {
+      return;
+    }
     hurricanes.put(hurricane.getName(), hurricane);
   }
 

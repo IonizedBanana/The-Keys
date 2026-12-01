@@ -23,6 +23,12 @@ import com.model.location.*;
  */
 public class Hurricane {
 
+    /** Weakest category a hurricane can be. */
+    public static final byte MIN_CATEGORY = 1;
+
+    /** Strongest category a hurricane can be. */
+    public static final byte MAX_CATEGORY = 5;
+
     /** Unique identifier, kept across saves so references persist across a reload. */
     private UUID id;
 
@@ -160,18 +166,42 @@ public class Hurricane {
     }
 
     /**
+     * Reports whether this hurricane can be tracked: it needs a name and a
+     * category from {@value #MIN_CATEGORY} to {@value #MAX_CATEGORY}.
+     *
+     * @return true if the hurricane is valid
+     */
+    public boolean isValid() {
+        return name != null && !name.isBlank()
+                && category >= MIN_CATEGORY && category <= MAX_CATEGORY;
+    }
+
+    /**
      * Records a address as having been hit by this storm.
      *
-     * <p>Duplicates and nulls are ignored, so the same place is never listed
-     * twice. Depends on {@code Address.equals()} comparing by value rather
-     * than by reference.</p>
+     * <p>Duplicates, nulls, and addresses missing a city or state are ignored,
+     * so the same place is never listed twice. Duplicates are found with
+     * {@code Address.equals()}, which compares by value rather than by reference.</p>
      *
-     * @param address the address to record; ignored if null or already present
+     * @param address the address to record; ignored if null, incomplete, or already present
      */
     public void addImpactArea(Address address) {
-        if (address != null && !impactArea.contains(address)) {
+        if (hasCityAndState(address) && !impactArea.contains(address)) {
             impactArea.add(address);
         }
+    }
+
+    /**
+     * Reports whether an address says where it is: impact areas can be just a
+     * city and state, so street and ZIP are optional.
+     *
+     * @param address the address to check
+     * @return true if it isn't null and has a city and state
+     */
+    private static boolean hasCityAndState(Address address) {
+        return address != null
+                && address.getCity() != null && !address.getCity().isBlank()
+                && address.getState() != null && !address.getState().isBlank();
     }
 
     /**
