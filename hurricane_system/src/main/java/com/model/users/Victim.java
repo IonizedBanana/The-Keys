@@ -233,6 +233,9 @@ public class Victim extends User {
      * @param phoneNumber The phone number.
      */
     public void setPhoneNumber(String phoneNumber) {
+        // the range allows for 123-456-7890 or just 1234567890
+        if (!phoneNumber.isBlank() && (phoneNumber.length() < 10 || phoneNumber.length() > 14))
+            return;
         this.phoneNumber = phoneNumber;
     }
 
@@ -317,6 +320,12 @@ public class Victim extends User {
         return this.party.get(index).getName()
         + ", age: " + this.party.get(index).getAge()
         + ". " + this.party.get(index).getDescription();
+    }
+
+    public boolean isValid() {
+        if (!super.isValid())
+            return false;
+        return true;
     }
 
     /**

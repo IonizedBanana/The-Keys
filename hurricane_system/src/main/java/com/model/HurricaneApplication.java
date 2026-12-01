@@ -148,20 +148,103 @@ public class HurricaneApplication {
      */
     public boolean createAccount(String firstName, String lastName, String username,
                                  String emailAddress, String password, Address address) {
-        if (isBlank(firstName) || isBlank(lastName) || isBlank(username)
+        return createAccount(UserType.VICTIM, firstName, lastName, username, emailAddress, password,
+                address, null, null);
+    }
+
+    /**
+     * Creates a new account of any type, saves it, and logs the new user in.
+     *
+     * <p>Admins and dispatchers need a phone number. Shelter workers need the
+     * name of the shelter they work at, which must already exist. The other
+     * types ignore those two.</p>
+     *
+     * @param type         the kind of account
+     * @param firstName    the user's first name
+     * @param lastName     the user's last name
+     * @param username     the username to log in with; must not already be taken
+     * @param emailAddress the user's email address
+     * @param password     the password to log in with
+     * @param address      the user's home address
+     * @param phoneNumber  a 10 digit phone number (admins and dispatchers only)
+     * @param shelterName  the shelter they work at (shelter workers only)
+     * @return true if the account was created and saved
+     */
+    public boolean createAccount(UserType type, String firstName, String lastName, String username,
+                                 String emailAddress, String password, Address address,
+                                 String phoneNumber, String shelterName) {
+        if (type == null || isBlank(firstName) || isBlank(lastName) || isBlank(username)
                 || isBlank(emailAddress) || isBlank(password) || address == null) {
             return false;
         }
         UserList users = UserList.getInstance();
+        username = username.trim().toLowerCase();
         if (users.usernameTaken(username)) {
             return false;
         }
-        Victim victim = new Victim(firstName, lastName, username, emailAddress, password, address);
-        users.addUser(victim);
-        if (!users.save()) {
+
+        User user;
+        switch (type) {
+            case VICTIM -> user = new Victim(firstName, lastName, username, emailAddress, password, address);
+            case VOLUNTEER -> user = new Volunteer(firstName, lastName, username, emailAddress, password, address);
+            case ADMIN, DISPATCHER -> {
+                if (isBlank(phoneNumber)) {
+                    return false;
+                }
+                user = type == UserType.ADMIN
+                        ? new Admin(firstName, lastName, username, emailAddress, password, address, phoneNumber)
+                        : new Dispatcher(firstName, lastName, username, emailAddress, password, address, phoneNumber);
+            }
+            case SHELTER_WORKER -> {
+                // the worker is saved with a copy of their shelter, so it has to be a real one
+                Shelter shelter = isBlank(shelterName) ? null : getShelter(shelterName);
+                if (shelter == null) {
+                    return false;
+                }
+                // this constructor takes password before email (the shorter ones mix them up)
+                user = new ShelterWorker(UUID.randomUUID(), firstName, lastName, username, password,
+                        emailAddress, address, new ArrayList<Alert>(), shelter);
+            }
+            default -> {
+                return false;
+            }
+        }
+        // the setters quietly skip bad values (like a phone number of the wrong length), so check what stuck
+        // (phone first: Admin.isValid() throws if its phone number never got set)
+        if (!hasPhoneIfNeeded(user) || !user.isValid() || !username.equals(user.getUsername())) {
             return false;
         }
-        setCurrentUser(victim);
+
+        users.addUser(user);
+        if (!users.save()) {
+            // don't leave an unsaved account in memory that could be logged into
+            users.getUserList().remove(username);
+            return false;
+        }
+        setCurrentUser(user);
+        return true;
+    }
+
+    /**
+     * Reports whether a username is free for a new account.
+     *
+     * @param username the username to check
+     * @return true if it isn't blank and nobody has it yet
+     */
+    public boolean isUsernameAvailable(String username) {
+        return !isBlank(username) && !UserList.getInstance().usernameTaken(username.trim().toLowerCase());
+    }
+
+    /**
+     * Reports whether an admin or dispatcher kept the phone number they were given.
+     */
+    private static boolean hasPhoneIfNeeded(User user) {
+        if (user instanceof Admin) {
+            return !isBlank(((Admin) user).getPhoneNumber());
+        }
+        if (user instanceof Dispatcher) {
+            return !isBlank(((Dispatcher) user).getPhoneNumber());
+        }
         return true;
     }
 
@@ -334,6 +417,9 @@ public class HurricaneApplication {
      * @return the user, or null if they can't be found
      */
     public User getRequester(Request request) {
+        if (request == null) {
+            return null;
+        }
         return request.getRequesteeUser();
     }
 
@@ -345,6 +431,9 @@ public class HurricaneApplication {
      * @return the whole party, empty if the request wasn't made by a victim
      */
     public ArrayList<Victim.Person> getParty(Request request) {
+        if (request == null) {
+            return new ArrayList<Victim.Person>();
+        }
         User user = request.getRequesteeUser();
         if (user instanceof Victim && ((Victim) user).getParty() != null) {
             return ((Victim) user).getFullParty();
