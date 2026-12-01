@@ -22,9 +22,8 @@
                         <Label fx:id="metaLabel" text="#SK-1042 * Accepted 2:21 PM * Urgency 4/5" styleClass="text-muted" />
                     </VBox>
                     <Button text="Export Trip Sheet" onAction="#handleExportTripSheet" />
-                    <Button fx:id="callButton" text="Call Gary" onAction="#HandleCallRequester" />
+                    <Button fx:id="callButton" text="Call Gary" onAction="#handleCallRequester" />
                 </HBox>
-                // 2 column grid
                 <HBox spacing="20">
                     <VBox spacing="16" HBox.hgrow="ALWAYS">
                         <VBox spacing="10">
@@ -44,7 +43,6 @@
                                 <Label fx:id="medicalNoteLabel" wrapText="true" GridPane.rowIndex="3" GridPane.columnIndex="1" />
                             </GridPane>
                         </VBox>
-                        // party card
                         <VBox fx:id="partyVBox" spacing="8">
                             <Label text="Party" styleClass="h2" />
                             <Label text="Gary Carter * 41 * Father" />
@@ -52,7 +50,6 @@
                             <Label text="Sophie Carter * 9 * Daughter" />
                             <Label text="Buddy (dog) * 4 * Dog" />
                         </VBox>
-                        // update status card
                         <VBox spacing="10">
                             <Label text="Update status" styleClass="h2" />
                             <HBox spacing="10">
@@ -63,7 +60,6 @@
                             <Label text="The shelter marks the request complete when it checks your party in." styleClass="text-muted" />
                         </VBox>
                     </VBox>
-                    // right column best shelter and directions
                     <VBox spacing="16" prefWidth="360" minWidth="360">
                         <VBox spacing="10">
                             <HBox alignment="CENTER_LEFT">
@@ -77,7 +73,6 @@
                             <Label fx:id="bestShelterNeeds" text="Needs: pet friendly (Buddy) and medical staff (medical note)." wrapText="true" styleClass="text-muted" />
                             <Label fx:id="otherFitsLabel" text="Other fits: Cane Bay High School * Macedonia Middle School" wrapText="true" styleClass="text-muted" />
                         </VBox>
-                        // directions card
                         <VBox fx:id="directionsVBox" spacing="8">
                             <Label text="Directions * 14 min, 9.8 mi" styleClass="h2" />
                             <Label text="1. Head north on Calhoun St toward King St" styleClass="text-secondary" />

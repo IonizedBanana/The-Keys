@@ -5,10 +5,10 @@
 <?import javafx.scene.layout.*?>
 
 <BorderPane xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" 
-fx:controller="com.hurricane.controllers.OpenRequestsController">
-   <top>
+fx:controller="com.controllers.OpenRequestsController">
+    <top>
       <fx:include source="nav.fxml" />
-   </top>
+    </top>
     <center>
         <HBox spacing="24.0">
             <padding>
@@ -18,7 +18,7 @@ fx:controller="com.hurricane.controllers.OpenRequestsController">
                 <Label text="open Requests" styleClass="h1" />
                 <Label text="" styleClass="text-secondary" />
                 <HBox spacing="8">
-                    <TogglButton fx:id="filterAll" text="All Types" selected="true" onAction="#handleFilter"/>
+                    <ToggleButton fx:id="filterAll" text="All Types" selected="true" onAction="#handleFilter"/>
                     <ToggleButton fx:id="filterTravel" text="Type 1" onAction="#handleFilter" />
                     <ToggleButton fx:id="filterMedical" text="Type 2" onAction="#handleFilter" />
                     <ToggleButton fx:id="filterResource" text="Type 3" onAction="#handleFilter"  />

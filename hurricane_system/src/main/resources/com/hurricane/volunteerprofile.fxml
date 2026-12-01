@@ -3,7 +3,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<BorderPane xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.controllers.ActiveAssignmentController">
+<BorderPane xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.controllers.VolunteerProfileController">
     <top>
         <fx:include source="nav.fxml" />
     </top>
@@ -27,7 +27,6 @@
                             </VBox>
                         </HBox>
                     </VBox>
-                    //available to help card
                     <HBox alignment="CENTER_LEFT" spacing="12" >
                         <VBox HBox.hgrow="ALWAYS">
                             <Label text="Available to Help" styleClass="h3" />
@@ -35,7 +34,6 @@
                         </VBox>
                         <ToggleButton fx:id="availableToggle" />
                     </HBox>
-                    // fields of expertise
                     <VBox spacing="10">
                         <Label text="Fields of expertise" styleClass="h3" />
                         <FlowPane hgap="8" vgap="8">
@@ -48,7 +46,6 @@
                     </VBox>
                 </VBox>
                 <VBox spacing="16" HBox.hgrow="ALWAYS">
-                    // credentials box
                     <VBox spacing="12">
                         <Label text="Credentials" styleClass="h2" />
                         <VBox fx:id="credentialsListVBox" spacing="10">
@@ -68,17 +65,16 @@
                             </HBox>
                         </VBox>
                     </VBox>
-                    // credential form
                     <VBox spacing="12">
                         <Label text="Add a credential" styleClass="h2" />
                         <GridPane hgap="16" vgap="12">
-                            <ColumnConstraints>
+                            <columnConstraints>
                                 <ColumnConstraints percentWidth="50" />
                                 <ColumnConstraints percentWidth="50" />
-                            </ColumnConstraints>
+                            </columnConstraints>
                             <VBox spacing="4" GridPane.rowIndex="0" GridPane.columnIndex="0">
                                 <Label text="Type" styleClass="field-label" />
-                                <TextField fx:id="credentialTypeCombo" maxWidth="Infinity" />
+                                <ComboBox fx:id="credentialTypeCombo" maxWidth="Infinity" />
                             </VBox>
                             <VBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="1">
                                 <Label text="Issued by" styleClass="field-label" />

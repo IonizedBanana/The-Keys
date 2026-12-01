@@ -14,7 +14,8 @@ public class VolunteerProfileController {
     @FXML private ToggleButton expTravel, expResource, expAssistance, expMedical;
     @FXML private VBox credentialsListVBox;
     @FXML private ComboBox<String> credentialTypeCombo;
-    @FXML private TextField issuedByField, expirationField;
+    @FXML private DatePicker expirationField;
+    @FXML private TextField issuedByField;
 
     private ToggleGroup expertiseGroup;
 
@@ -32,8 +33,8 @@ public class VolunteerProfileController {
     @FXML
     private void handleSubmitCredential() {
         String type = credentialTypeCombo.getValue();
-        String issuer = issuedByField.getText().trim();
-        String expiry = expirationField.getText().trim();
+        String issuer = issuedByField.getPromptText().trim();
+        String expiry = expirationField.getPromptText().trim();
         if (type == null || issuer.isEmpty() || expiry.isEmpty()) return;
 
         HBox row = new HBox(12);
@@ -50,6 +51,6 @@ public class VolunteerProfileController {
         row.getChildren().addAll(info, statusBadge);
         credentialsListVBox.getChildren().add(row);
         issuedByField.clear();
-        expirationField.clear();
+        expirationField.setValue(null);
     }
 }
