@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.controllers.ActiveAssignmentController">
+    <top>
+        <fx:include source="nav.fxml" />
+    </top>
+    <center>
+        <VBox spacing="18">
+            <padding>
+                <Insets bottom="24.0" left="60" right="60" top="24" />
+            </padding>
+            <VBox spacing="4">
+                <Label text="Volunteer Profile" styleClass="h1" />
+                <Label text="Verified credentials help dispatchers send the right person to each request." styleClass="text-secondary" />
+            </VBox>
+            <HBox spacing="20">
+                <VBox spacing="16"  prefWidth="320"   minWidth="320">
+                    <VBox spacing="10">
+                        <HBox spacing="12" alignment="CENTER_LEFT">
+                            <Label text="RD" styleClass="h2" />
+                            <VBox >
+                                <Label text="Rose Delgado" styleClass="h3" />
+                                <Label text="@rdelgado * Charleston, SC" styleClass="text-muted" />
+                            </VBox>
+                        </HBox>
+                    </VBox>
+                    //available to help card
+                    <HBox alignment="CENTER_LEFT" spacing="12" >
+                        <VBox HBox.hgrow="ALWAYS">
+                            <Label text="Available to Help" styleClass="h3" />
+                            <Label text="Turn off when you're done for the day." styleClass="text-muted" wrapText="true" />
+                        </VBox>
+                        <ToggleButton fx:id="availableToggle" />
+                    </HBox>
+                    // fields of expertise
+                    <VBox spacing="10">
+                        <Label text="Fields of expertise" styleClass="h3" />
+                        <FlowPane hgap="8" vgap="8">
+                            <ToggleButton fx:id="expTravel" text="Travel" selected="true" />
+                            <ToggleButton fx:id="expResource" text="Resource" />
+                            <ToggleButton fx:id="expAssistance" text="Assistance" />
+                            <ToggleButton fx:id="expMedical" text="Medical" />
+                        </FlowPane>
+                        <Label text="Medical needs a verified medical license or CPR certification." styleClass="text-muted" wrapText="true" />
+                    </VBox>
+                </VBox>
+                <VBox spacing="16" HBox.hgrow="ALWAYS">
+                    // credentials box
+                    <VBox spacing="12">
+                        <Label text="Credentials" styleClass="h2" />
+                        <VBox fx:id="credentialsListVBox" spacing="10">
+                            <HBox alignment="CENTER_LEFT" >
+                                <VBox HBox.hgrow="ALWAYS">
+                                    <Label text="Driver's license" styleClass="h3" />
+                                    <Label text="SC Department of Motor Vehicles * Expires Aug 2029" styleClass="text-muted" />
+                                </VBox>
+                                <Label text="VERIFIED" styleClass="text-primary" />
+                            </HBox>
+                            <HBox alignment="CENTER_LEFT" >
+                                <VBox HBox.hgrow="ALWAYS">
+                                    <Label text="CPR / First Aid" styleClass="h3" />
+                                    <Label text="American Red Cross * Expires Mar 2027" styleClass="text-muted" />
+                                </VBox>
+                                <Label text="PENDING REVIEW" styleClass="text-warning" />
+                            </HBox>
+                        </VBox>
+                    </VBox>
+                    // credential form
+                    <VBox spacing="12">
+                        <Label text="Add a credential" styleClass="h2" />
+                        <GridPane hgap="16" vgap="12">
+                            <ColumnConstraints>
+                                <ColumnConstraints percentWidth="50" />
+                                <ColumnConstraints percentWidth="50" />
+                            </ColumnConstraints>
+                            <VBox spacing="4" GridPane.rowIndex="0" GridPane.columnIndex="0">
+                                <Label text="Type" styleClass="field-label" />
+                                <TextField fx:id="credentialTypeCombo" maxWidth="Infinity" />
+                            </VBox>
+                            <VBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                                <Label text="Issued by" styleClass="field-label" />
+                                <TextField fx:id="issuedByField" promptText="e.g. SC Board of Nursing" />
+                            </VBox>
+                            <VBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                                <Label text="Expiration date" styleClass="field-label" />
+                                <DatePicker fx:id="expirationField" promptText="MM / YYYY" />
+                            </VBox>
+                            <VBox spacing="4" alignment="BOTTOM_RIGHT" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                                <Button text="Submit for Verification" onAction="#handleSubmitCredential" />
+                            </VBox>
+                        </GridPane>
+                    </VBox>
+                </VBox>
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>

@@ -3,184 +3,57 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.shape.Rectangle?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.ComboBox?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.PasswordField?>
-<?import javafx.scene.control.ScrollPane?>
-<?import javafx.scene.control.Separator?>
-<?import javafx.scene.control.TextArea?>
-<?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Region?>
-<?import javafx.scene.layout.VBox?>
 
-<BorderPane prefHeight="720.0" prefWidth="1200.0" styleClass="root-pane" stylesheets="@styles.css" 
-xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.hurricane.controllers.OpenRequestsController">
+<BorderPane xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" 
+fx:controller="com.hurricane.controllers.OpenRequestsController">
    <top>
       <fx:include source="nav.fxml" />
    </top>
     <center>
-        <HBox spacing="28.0">
+        <HBox spacing="24.0">
             <padding>
-                <Insets bottom="32.0" left="64.0" right="64.0" top="32.0" />
+                <Insets bottom="24.0" left="40.0" right="40.0" top="24.0" />
             </padding>
-            <VBox spacing="16.0" HBox.hgrow="ALWAYS">
-                <VBox spacing="4.0">
-                    <Label text="open Requests" styleClass="page-title" />
-                    <Label text="" styleClass="" />
-                </VBox>
-                <HBox spacing="10.0">
-                    <Button text="" onAction="" styleClass="," />
-                    <Button text="" onAction="" styleClass="" />
-                    <Button text="" onAction="" styleClass="" />
-                    <Button text="" onAction="" styleClass="" />
-                    <Button text="" onAction="" styleClass="" />
+            <VBox spacing="14" HBox.hgrow="ALWAYS">   
+                <Label text="open Requests" styleClass="h1" />
+                <Label text="" styleClass="text-secondary" />
+                <HBox spacing="8">
+                    <TogglButton fx:id="filterAll" text="All Types" selected="true" onAction="#handleFilter"/>
+                    <ToggleButton fx:id="filterTravel" text="Type 1" onAction="#handleFilter" />
+                    <ToggleButton fx:id="filterMedical" text="Type 2" onAction="#handleFilter" />
+                    <ToggleButton fx:id="filterResource" text="Type 3" onAction="#handleFilter"  />
+                    <ToggleButton fx:id="filterAssistance" text="Other" onAction="#handleFilter"  />
                 </HBox>
-                <ScrollPane fitToWidth="true" styleClass="transparent-scroll" VBox.vgrow="ALWAYS">
-                    <VBox fx:id="" spacing="12.0">
-                        <HBox alingment="" spacing="14.0" onMouseClicked="" styleClass=",">
-                            <StackPane styleClass="icon-box-teal" />
-                                <Label text="" styleClass="card-icon-teal" />
-                            </StackPane>
-                            <VBox spacing="4.0" HBox.hgrow="ALWAYS">
-                                <HBox alignment="" spacing="8.0">
-                                    <Label text="" styleClass="" />
-                                    <Label text="" styleClass="" />
-                                </HBox>
-                                <Label text="" styleClass="" />
-                            </VBox>
-                            <HBox alignment="" spacing="8.0">
-                                <HBox spacing="3.0" alignment="">
-                                    <Rectangle width="4" height+"12" arcwidth="2" arcHeight="2" styleClass="" />
-                                    <Rectangle width="4" height+"12" arcwidth="2" arcHeight="2" styleClass="" />
-                                    <Rectangle width="4" height+"12" arcwidth="2" arcHeight="2" styleClass="" />
-                                    <Rectangle width="4" height+"12" arcwidth="2" arcHeight="2" styleClass="" />
-                                    <Rectangle width="4" height+"12" arcwidth="2" arcHeight="2" styleClass="" />
-                                </HBox>
-                                <Label text="4/5 >" styleClass="" />
-                            </HBox>
-                        </HBox>
-                        <HBox alingment="" spacing="14.0" onMouseClicked="" styleClass=",">
-                            <StackPane styleClass="icon-box-teal" />
-                                <Label text="" styleClass="card-icon-teal" />
-                            </StackPane>
-                            <VBox spacing="4.0" HBox.hgrow="ALWAYS">
-                                <HBox alignment="" spacing="8.0">
-                                    <Label text="" styleClass="" />
-                                    <Label text="" styleClass="" />
-                                </HBox>
-                                <Label text="" styleClass="" />
-                            </VBox>
-                            <HBox alignment="" spacing="8.0">
-                                <HBox spacing="3.0" alignment="">
-                                    <Rectangle width="4" height+"12" arcwidth="2" arcHeight="2" styleClass="" />
-                                    <Rectangle width="4" height+"12" arcwidth="2" arcHeight="2" styleClass="" />
-                                    <Rectangle width="4" height+"12" arcwidth="2" arcHeight="2" styleClass="" />
-                                    <Rectangle width="4" height+"12" arcwidth="2" arcHeight="2" styleClass="" />
-                                    <Rectangle width="4" height+"12" arcwidth="2" arcHeight="2" styleClass="" />
-                                </HBox>
-                                <Label text="4/5 >" styleClass="" />
-                            </HBox>
-                        </HBox>
-                        <HBox alingment="" spacing="14.0" onMouseClicked="" styleClass=",">
-                            <StackPane styleClass="icon-box-teal" />
-                                <Label text="" styleClass="card-icon-teal" />
-                            </StackPane>
-                            <VBox spacing="4.0" HBox.hgrow="ALWAYS">
-                                <HBox alignment="" spacing="8.0">
-                                    <Label text="" styleClass="" />
-                                    <Label text="" styleClass="" />
-                                </HBox>
-                                <Label text="" styleClass="" />
-                            </VBox>
-                            <HBox alignment="" spacing="8.0">
-                                <HBox spacing="3.0" alignment="">
-                                    <Rectangle width="4" height+"12" arcwidth="2" arcHeight="2" styleClass="" />
-                                    <Rectangle width="4" height+"12" arcwidth="2" arcHeight="2" styleClass="" />
-                                    <Rectangle width="4" height+"12" arcwidth="2" arcHeight="2" styleClass="" />
-                                    <Rectangle width="4" height+"12" arcwidth="2" arcHeight="2" styleClass="" />
-                                    <Rectangle width="4" height+"12" arcwidth="2" arcHeight="2" styleClass="" />
-                                </HBox>
-                                <Label text="4/5 >" styleClass="" />
-                            </HBox>
-                        </HBox>
-                        <HBox alingment="" spacing="14.0" onMouseClicked="" styleClass=",">
-                            <StackPane styleClass="icon-box-teal" />
-                                <Label text="" styleClass="card-icon-teal" />
-                            </StackPane>
-                            <VBox spacing="4.0" HBox.hgrow="ALWAYS">
-                                <HBox alignment="" spacing="8.0">
-                                    <Label text="" styleClass="" />
-                                    <Label text="" styleClass="" />
-                                </HBox>
-                                <Label text="" styleClass="" />
-                            </VBox>
-                            <HBox alignment="" spacing="8.0">
-                                <HBox spacing="3.0" alignment="">
-                                    <Rectangle width="4" height+"12" arcwidth="2" arcHeight="2" styleClass="" />
-                                    <Rectangle width="4" height+"12" arcwidth="2" arcHeight="2" styleClass="" />
-                                    <Rectangle width="4" height+"12" arcwidth="2" arcHeight="2" styleClass="" />
-                                    <Rectangle width="4" height+"12" arcwidth="2" arcHeight="2" styleClass="" />
-                                    <Rectangle width="4" height+"12" arcwidth="2" arcHeight="2" styleClass="" />
-                                </HBox>
-                                <Label text="4/5 >" styleClass="" />
-                            </HBox>
-                        </HBox>
-                        <HBox alignment="CENTER_LEFT" spacing="14.0" onMouseClicked="" styleClass=",">
-                            <StackPane styleClass="">
-                                <Label text="" styleClass="" />
-                            </StackPane>
-                            <VBox spacing="4.0" HBox.hgrow="ALWAYS">
-                                <HBox alignment="" spacing="8.0">
-                                    <Label text="" styleClass="" />
-                                    <Label text="" styleClass="" />
-                                </HBox>
-                                <Label text="" styleClass="" />
-                            </VBox>
-                            <HBox alignment="" spacing="8.0">
-                                <HBox spacing="3.0" alignment="">
-                                    <Rectangle width="4" height+"12" arcwidth="2" arcHeight="2" styleClass="" />
-                                    <Rectangle width="4" height+"12" arcwidth="2" arcHeight="2" styleClass="" />
-                                    <Rectangle width="4" height+"12" arcwidth="2" arcHeight="2" styleClass="" />
-                                    <Rectangle width="4" height+"12" arcwidth="2" arcHeight="2" styleClass="" />
-                                    <Rectangle width="4" height+"12" arcwidth="2" arcHeight="2" styleClass="" />
-                                </HBox>
-                                <Label text="4/5 >" styleClass="" />
-                            </HBox>
-                        </HBox>
-                    </VBox>
+                <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS">
+                    <VBox fx:id="requestListVBox" spacing="10" />
                 </ScrollPane>
             </VBox>
-            <VBox spacing="16.0" prefWidth="320.0" minWidth="320.0">
-                <HBox alignment="" spacing="12.0" styleClass="">
-                    <VBox spacing="3.0" HBox.hgrow="ALWAYS">
-                        <Label text="" styleClass="" />
-                        <Label text="" wrapText="true" styleClass="" />
+            <VBox spacing="16" prefWidth="320" minWidth="320">
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                    <VBox HBox.hgrow="ALWAYS">
+                        <Label text="Available to help" styleClass="h3" />
+                        <Label text="Dispatchers can send you requests" styleClass="text-muted" />
                     </VBox>
-                    <ToggleButton fx:id="" selected="true" onAction="" text="" styleClass="" />
+                    <ToggleButton fx:id="availableToggle" />
                 </HBox>
-                <Vbox spacing="12.0" styleClass="" >
-                    <HBox alignment="">
-                        <Label text="" styleClass="" HBox.hgrow="ALWAYS" masWidth="" />
-                        <Label text="" styleClass="" />
+                <VBox fx:id="activeAssignmentCard" spacing="10">
+                    <HBox alignment="CENTER_LEFT">
+                        <Label text="Your active assignment" styleClass="text-muted" HBox.hgrow="ALWAYS"/>
+                        <Label fx:id="activeStatusBadge" text="IN PROGRESS" styleClass="text-warning" />
                     </HBox>
-                    <VBox spacing="3.0" >
-                        <Label text="" styleClass="" />
-                        <Label text="" wrapText="true" styleClass="" />
-                    </VBox>
-                    <Button text="" maxWidth="" onAction="" styleClass="" />
+                    <Label fx:id="activeTitleLabel" text="Transport Request to Shelter" styleClass="h3" />
+                    <Label fx:id="activeMetaLabel" text="#SK-1042 * Gary Carter * Party of 3 + dog" styleClass="text-muted" />
+                    <Button text="Open Assignment" maxWidth="Infinity" onAction="#handleOpenAssignment" />
                 </VBox>
-                <Vbox spacing="8.0" styleClass="" >
-                    <Label text="" styleClass="" />
-                    <Label text="" styleClass="" />
-                    <Label text="" wrapText="true" styleClass="" />
+                <VBox spacing="8">
+                    <Label text="Your expertise" styleClass="h3" />
+                    <Label text="TRAVEL" styleClass="text-primary" />
+                    <Label text="Add credentials like CPR or First Aid in your profile to get Medical requests" wrapText="true" styleClass="text-muted" />
                 </VBox>
             </VBox>
         </HBox>
     </center>
 </BorderPane>
+                    
 
                              

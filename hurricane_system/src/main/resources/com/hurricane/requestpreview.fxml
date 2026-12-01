@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+
+<BorderPane xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.controllers.RequestPreviewController">
+    <top>
+      <fx:include source="nav.fxml" />
+    </top>
+    <center>
+        <VBox spacing="18">
+            <padding>
+                <Insets bottom="24.0" left="60" right="60" top="24" />
+            </padding>
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <VBox HBox.hgrow="ALWAYS" spacing="6">
+                    <Label text="Open Requests &gt; Request Preview" styleClass="caption" />
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <Label fx:id="titleLabel" text="Elderly couple needs a ride" styleClass="h1" />
+                        <Label text="WAITING" styleClass="text-warning" />
+                        <Label text="RECOMMENDED" styleClass="text-primary" />
+                    </HBox>
+                    <Label fx:id="subttitleLabel" text="Travel * North Charleston, Dorchester Rd area * 4.0 mi from you" styleClass="text-muted" />
+                </VBox>  
+                <Button text="Back" onAction="#handleBack" />
+                <Button text="Accept Request" onAction="#handleAcceptRequest" />
+            </HBox>
+            //recommedation banner
+            <HBox alignment="CENTER_LEFT">
+                <Label text="star Recommended for you: It is within 5 miles and needs Travel help, which matches your expertise." styleClass="text-primary" />
+            </HBox>
+            // 2 columns of request details
+            <HBox spacing="20">
+                <VBox spacing="14" HBox.hgrow="ALWAYS">
+                    <Label text="What we know" styleClass="h2" />
+                    <GridPane hgap="24" vgap="12">
+                        <columnConstraints>
+                            <ColumnConstraints minWidth="120" />
+                            <ColumnConstraints hgrow="ALWAYS" />
+                        </columnConstraints>
+                        <Label text="Urgency" styleClass="text-muted" GridPane.rowIndex="0" GridPane.columnIndex="0" />
+                        <Label fx:id="urgencyLabel" text="3/5" GridPane.rowIndex="0" GridPane.columnIndex="1" />
+                        <Label text="Type of help" styleClass="text-muted" GridPane.rowIndex="1" GridPane.columnIndex="0" />
+                        <Label fx:id="helpTypeLabel" text="Travel - ride to a shelter" GridPane.rowIndex="1" GridPane.columnIndex="1" />
+                        <Label text="Party" styleClass="text-muted" GridPane.rowIndex="2" GridPane.columnIndex="0" />
+                        <Label fx:id="PartyLabel" text="2 people, no pets" GridPane.rowIndex="2" GridPane.columnIndex="1" />
+                        <Label text="General area" styleClass="text-muted" GridPane.rowIndex="3" GridPane.columnIndex="0" />
+                        <Label fx:id="areaLabel" text="North Charleston, near Dorchester Road" GridPane.rowIndex="3" GridPane.columnIndex="1" />
+                        <Label text="Situation" styleClass="text-muted" GridPane.rowIndex="4" GridPane.columnIndex="0" />
+                        <Label fx:id="situationLabel" text="Elderly couple needs a ride. Neither of them drives and their street is starting to flood." wrapText="true" GridPane.rowIndex="4" GridPane.columnIndex="1" />
+                    </GridPane>
+                </VBox>
+                // right card unlocks when you accept the request
+                <VBox spacing="12" prefWidth="340" minWidth="340">
+                    <Label text="lock Unlocks when you accept" styleClass="h2" />
+                    <GridPane hgap="16" vgap="10">
+                        <Label text="Name" styleClass="text-muted" GridPane.rowIndex="0" GridPane.columnIndex="0" />
+                        <Label text="************" styleClass="text-muted" GridPane.rowIndex="0" GridPane.columnIndex="1" />
+                        <Label text="Exact address" styleClass="text-muted" GridPane.rowIndex="1" GridPane.columnIndex="0" />
+                        <Label text="************" styleClass="text-muted" GridPane.rowIndex="1" GridPane.columnIndex="1" />
+                        <Label text="Phone Number" styleClass="text-muted" GridPane.rowIndex="2" GridPane.columnIndex="0" />
+                        <Label text="************" styleClass="text-muted" GridPane.rowIndex="2" GridPane.columnIndex="1" />
+                        <Label text="Medical notes" styleClass="text-muted" GridPane.rowIndex="3" GridPane.columnIndex="0" />
+                        <Label text="************" styleClass="text-muted" GridPane.rowIndex="3" GridPane.columnIndex="1" />
+                    </GridPane>
+                    <Separator />
+                    <Label text="Volunteers are background checked. Victim details are only shared with the volunteer who accepts." wrapText="true" styleClass="text-muted" />
+                </VBox>
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>
+
+
+                   
+                
+                      
