@@ -16,15 +16,22 @@ public class Resource {
         if (quantity > 0) {
             this.quantity = quantity;
         } else {
-            throw new IllegalArgumentException("Quantity must be greater than 0");
+            return;
         }
         this.unit = unit;
     }
-    public void updateQuantity(double newQuantity) {
+    public void setQuantity(double newQuantity) {
         if(newQuantity > 0) {
             this.quantity = newQuantity;
         } else {
-            throw new IllegalArgumentException("Quantity must be greater than 0");  
+            return;
+        }
+    }
+    public void updateQuantity(double delta) {
+        if (this.quantity + delta < 0) {
+            this.quantity = 0;
+        } else {
+            this.quantity += delta;
         }
     }
     public ResourceType getType() {
@@ -39,13 +46,22 @@ public class Resource {
     public Unit getUnit() {
         return unit;
     }
-    public boolean equals(Resource other) {
-        if (other == null) {
+    
+    @Override
+    public boolean equals(Object other) {
+        if (!(other instanceof Resource) || other == null) {
             return false;
-        } 
-        return this.type == other.type &&
-               this.unit == other.unit;
+        }
+        return this.type == ((Resource)other).type &&
+               this.unit == ((Resource)other).unit;
     }
+    // public boolean equals(Resource other) {
+    //     if (other == null) {
+    //         return false;
+    //     } 
+    //     return this.type == other.type &&
+    //            this.unit == other.unit;
+    // }
     public String toString() {
     return (quantity + " " +this.unit.ASCII + " of " + this.type.ASCII);
   }
