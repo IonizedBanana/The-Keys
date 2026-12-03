@@ -36,7 +36,7 @@
                         <TextField fx:id="cityField" />
                         <Region prefHeight="100.0" prefWidth="39.0" />
                         <Label text="State" />
-                        <PasswordField fx:id="stateField" prefHeight="26.0" prefWidth="55.0" />
+                        <TextField fx:id="stateField" prefHeight="26.0" prefWidth="55.0" />
                      </children>
                   </HBox>
                   <HBox prefHeight="100.0" prefWidth="200.0">
