@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.controllers.ActiveAssignmentController">
+    <top>
+        <fx:include source="nav.fxml" />
+    </top>
+    <center>
+        <ScrollPane fitToWidth="true">
+            <VBox spacing="18.0" maxWidth="1060.0" BorderPane.alignment="TOP_CENTER">
+                <padding>
+                    <Insets bottom="24.0" left="24.0" right="24.0" top="24.0" />
+                </padding>
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                    <VBox HBox.hgrow="ALWAYS" spacing="4">
+                        <HBox alignment="CENTER_LEFT" spacing="10">
+                            <Label fx:id="titleLabel" text="Transport Request to Shelter" styleClass="h1" />
+                            <Label fx:id="statusBadge" text="IN PROGRESS" styleClass="text-warning" />
+                        </HBox>
+                        <Label fx:id="metaLabel" text="#SK-1042 * Accepted 2:21 PM * Urgency 4/5" styleClass="text-muted" />
+                    </VBox>
+                    <Button text="Export Trip Sheet" onAction="#handleExportTripSheet" />
+                    <Button fx:id="callButton" text="Call Gary" onAction="#handleCallRequester" />
+                </HBox>
+                <HBox spacing="20">
+                    <VBox spacing="16" HBox.hgrow="ALWAYS">
+                        <VBox spacing="10" styleClass="card">
+                            <padding>
+                                <Insets top="10" right="14" bottom="10" left="14" />
+                            </padding>
+                            <Label text="Pickup" styleClass="h2" />
+                            <GridPane hgap="20" vgap="8">
+                                <columnConstraints>
+                                    <ColumnConstraints minWidth="110" />
+                                    <ColumnConstraints hgrow="ALWAYS" />
+                                </columnConstraints>
+                                <Label text="Requested By" styleClass="text-muted" GridPane.rowIndex="0" GridPane.columnIndex="0" />
+                                <Label fx:id="requestByLabel" text="Gary Carter * (843) 555-0142" GridPane.rowIndex="0" GridPane.columnIndex="1" />
+                                <Label text="Address" styleClass="text-muted" GridPane.rowIndex="1" GridPane.columnIndex="0" />
+                                <Label fx:id="addressLabel" text="48 Tradd St, Charleston, SC 29401" GridPane.rowIndex="1" GridPane.columnIndex="1" />
+                                <Label text="Situation" styleClass="text-muted" GridPane.rowIndex="2" GridPane.columnIndex="0" />
+                                <Label fx:id="situationLabel" text="-" wrapText="true" GridPane.rowIndex="2" GridPane.columnIndex="1" />
+                                <Label text="Medical note" styleClass="text-muted" GridPane.rowIndex="3" GridPane.columnIndex="0" />
+                                <Label fx:id="medicalNoteLabel" text="-" wrapText="true" GridPane.rowIndex="3" GridPane.columnIndex="1" />
+                            </GridPane>
+                        </VBox>
+                        <VBox fx:id="partyVBox" spacing="8" styleClass="card">
+                            <padding>
+                                <Insets top="10" right="14" bottom="10" left="14" />
+                            </padding>
+                            <Label text="Party" styleClass="h2" />
+                            <Label text="Gary Carter * 41 * Father" />
+                            <Label text="Megan Carter * 39 * Mother" />
+                            <Label text="Sophie Carter * 9 * Daughter" />
+                            <Label text="Buddy (dog) * 4 * Dog" />
+                        </VBox>
+                        <VBox spacing="10" styleClass="card">
+                            <padding>
+                                <Insets top="10" right="14" bottom="10" left="14" />
+                            </padding>
+                            <Label text="Update status" styleClass="h2" />
+                            <HBox spacing="10">
+                                <ToggleButton fx:id="statusAssigned" text="Assigned" maxWidth="Infinity" HBox.hgrow="ALWAYS" />
+                                <ToggleButton fx:id="statusInProgress" text="In progress" selected="true" maxWidth="Infinity" HBox.hgrow="ALWAYS" />
+                                <ToggleButton fx:id="statusMoreInfo" text="More info needed" maxWidth="Infinity" HBox.hgrow="ALWAYS" />
+                            </HBox>
+                            <Label text="The shelter marks the request complete when it checks your party in." styleClass="text-muted" />
+                        </VBox>
+                    </VBox>
+                    <VBox spacing="16" prefWidth="390" minWidth="390">
+                        <VBox spacing="10" styleClass="card">
+                            <padding>
+                                <Insets top="10" right="14" bottom="10" left="14" />
+                            </padding>
+                            <HBox alignment="CENTER_LEFT">
+                                <Label text="Best Shelter for this party" styleClass="h2" HBox.hgrow="ALWAYS"/>
+                                <Label text="CLOSEST DRIVE" styleClass="text-primary" />
+                            </HBox>
+                            <VBox spacing="6" styleClass="sub-card">
+                                <padding>
+                                    <Insets top="12" right="14" bottom="12" left="14" />
+                                </padding>
+                                <Label fx:id="BestShelterName" text="Zucker Middle School" styleClass="h3" />
+                                <Label fx:id="BestShelterMeta" text="3.5 mi * 129 spaces open * Pet friendly * Medical staff" wrapText="true" styleClass="text-secondary" />
+                                <Label fx:id="bestShelterNeeds" text="Needs: pet friendly (Buddy) and medical staff (medical note)." wrapText="true" styleClass="text-muted" />
+                                <Label fx:id="otherFitsLabel" text="Other fits: Cane Bay High School * Macedonia Middle School" wrapText="true" styleClass="text-muted" />
+                            </VBox>
+
+                        </VBox>
+                        <VBox fx:id="directionsVBox" spacing="8" styleClass="card">
+                            <padding>
+                                <Insets top="10" right="14" bottom="10" left="14" />
+                            </padding>
+                            <Label text="Directions * 14 min, 9.8 mi" styleClass="h2" />
+                            <Label text="1. Head north on Calhoun St toward King St" styleClass="text-secondary" />
+                            <Label text="2. Turn left onto Meeting St" styleClass="text-secondary" />
+                            <Label text="3. Merge onto I-26 W" styleClass="text-secondary" />
+                            <Label text="4. Take exit 209 for Ashley Phosphate Rd" styleClass="text-secondary" />
+                            <Label text="5. Turn right onto Dorchester Rd" styleClass="text-secondary" />
+                            <Label text="6. Arrive at 6401 Dorchester Road" styleClass="text-secondary" />
+                        </VBox>
+                    </VBox>
+                </HBox>
+            </VBox>
+        </ScrollPane>
+    </center>
+</BorderPane>
