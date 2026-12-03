@@ -74,11 +74,16 @@ public class Address {
   }
 
   public boolean equals(Address address) {
-    if (address.zip != null) {
-      return this.city.equals(address.city) && this.state.equals(address.state) && this.street.equals(address.street)
-          && this.zip.equals(address.zip);
+    if (address == null) {
+      return false;
+    }
+    if (address.zip != null && address.street != null) {
+      return this.city.trim().equalsIgnoreCase(address.city)
+          && this.state.trim().equalsIgnoreCase(address.state)
+          && this.street.trim().equalsIgnoreCase(address.street)
+          && this.zip.trim().equalsIgnoreCase(address.zip);
     } else {
-      return this.city.equals(address.city) && this.state.equals(address.state);
+      return this.city.trim().equalsIgnoreCase(address.city) && this.state.trim().equalsIgnoreCase(address.state);
     }
   }
 }
