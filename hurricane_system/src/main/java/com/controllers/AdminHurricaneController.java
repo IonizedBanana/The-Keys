@@ -7,6 +7,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.UUID;
 
+import com.hurricane.App;
 import com.model.Hurricane;
 import com.model.HurricaneApplication;
 import com.model.HurricaneList;
@@ -97,5 +98,6 @@ public class AdminHurricaneController {
             HurricaneList.getInstance().addHurricane(new Hurricane("McDirk", (byte)1, new Address("Columbia", "SC")));
             HurricaneList.getInstance().save();
             */
+           App.setRoot("admin-add-hurricane");
         }
 }
