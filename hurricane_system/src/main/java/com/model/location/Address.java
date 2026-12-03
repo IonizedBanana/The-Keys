@@ -57,6 +57,9 @@ public class Address {
     final double KM_TO_MILES = 0.6213712;
     Coordinates here = this.getCoordinates();
     Coordinates there = address.getCoordinates();
+    // added due to crashes
+    if (here == null || there == null)
+      return -99999999;
     double latDiff = Math.abs(here.getLatitude() - there.getLatitude());
     double longDiff = Math.abs(here.getLongitude() - there.getLongitude());
     double distanceApprox = Math.sqrt(Math.pow(latDiff, 2) + Math.pow(longDiff, 2));
