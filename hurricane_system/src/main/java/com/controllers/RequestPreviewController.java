@@ -26,11 +26,12 @@ public class RequestPreviewController {
         helpTypeLabel.setText(selectedRequest.getResponderType().toString());
         areaLabel.setText(area);
         situationLabel.setText(selectedRequest.getDescription().toString());
+        partyLabel.setText(selectedRequest.getDescription());
     }
     @FXML
     private void handleBack() {
         try {
-            App.setRoot("openrequest.fxml");
+            App.setRoot("openrequests.fxml");
         } catch (IOException e) {
             e.printStackTrace();
         }

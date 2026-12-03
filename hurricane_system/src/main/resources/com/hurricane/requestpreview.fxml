@@ -10,9 +10,9 @@ fx:controller="com.controllers.RequestPreviewController">
       <fx:include source="nav.fxml" />
     </top>
     <center>
-        <VBox spacing="18">
+        <VBox spacing="18.0" maxWidth="1060.0" BorderPane.alignment="TOP_CENTER">
             <padding>
-                <Insets bottom="24.0" left="60" right="60" top="24" />
+                <Insets bottom="24.0" left="24.0" right="24.0" top="24.0" />
             </padding>
             <HBox alignment="CENTER_LEFT" spacing="12">
                 <VBox HBox.hgrow="ALWAYS" spacing="6">
@@ -27,11 +27,17 @@ fx:controller="com.controllers.RequestPreviewController">
                 <Button text="Back" onAction="#handleBack" />
                 <Button text="Accept Request" onAction="#handleAcceptRequest" />
             </HBox>
-            <HBox alignment="CENTER_LEFT">
+            <HBox alignment="CENTER_LEFT" styleClass="card">
+                <padding>
+                    <Insets top="10" right="14" bottom="10" left="14" />
+                </padding>
                 <Label text="star Recommended for you: It is within 5 miles and needs Travel help, which matches your expertise." styleClass="text-primary" />
             </HBox>
             <HBox spacing="20">
-                <VBox spacing="14" HBox.hgrow="ALWAYS">
+                <VBox spacing="14" HBox.hgrow="ALWAYS" styleClass="card">
+                    <padding>
+                        <Insets top="10" right="14" bottom="10" left="14" />
+                    </padding>
                     <Label text="What we know" styleClass="h2" />
                     <GridPane hgap="24" vgap="12">
                         <columnConstraints>
@@ -50,7 +56,10 @@ fx:controller="com.controllers.RequestPreviewController">
                         <Label fx:id="situationLabel" text="Elderly couple needs a ride. Neither of them drives and their street is starting to flood." wrapText="true" GridPane.rowIndex="4" GridPane.columnIndex="1" />
                     </GridPane>
                 </VBox>
-                <VBox spacing="12" prefWidth="340" minWidth="340">
+                <VBox spacing="12" minWidth="340" HBox.hgrow="ALWAYS" styleClass="card">
+                    <padding>
+                        <Insets top="10" right="14" bottom="10" left="14" />
+                    </padding>
                     <Label text="lock Unlocks when you accept" styleClass="h2" />
                     <GridPane hgap="16" vgap="10">
                         <Label text="Name" styleClass="text-muted" GridPane.rowIndex="0" GridPane.columnIndex="0" />

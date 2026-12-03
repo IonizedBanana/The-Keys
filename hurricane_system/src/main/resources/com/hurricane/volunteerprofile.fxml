@@ -8,33 +8,43 @@
         <fx:include source="nav.fxml" />
     </top>
     <center>
-        <VBox spacing="18">
+        <VBox spacing="18.0" maxWidth="1060.0" BorderPane.alignment="TOP_CENTER">
             <padding>
-                <Insets bottom="24.0" left="60" right="60" top="24" />
+                <Insets bottom="24.0" left="24.0" right="24.0" top="24.0" />
             </padding>
             <VBox spacing="4">
                 <Label text="Volunteer Profile" styleClass="h1" />
                 <Label text="Verified credentials help dispatchers send the right person to each request." styleClass="text-secondary" />
             </VBox>
             <HBox spacing="20">
-                <VBox spacing="16"  prefWidth="320"   minWidth="320">
-                    <VBox spacing="10">
+                <VBox spacing="16"  prefWidth="350"   minWidth="350">
+                    <VBox spacing="10" styleClass="card">
+                        <padding>
+                            <Insets top="16" right="18" bottom="16" left="18" />
+                        </padding>
                         <HBox spacing="12" alignment="CENTER_LEFT">
-                            <Label text="RD" styleClass="h2" />
-                            <VBox >
+                            <Label text="RD" minWidth="40" minHeight="40" alignment="CENTER" styleClass="h2, avater_badge" />
+                            <VBox  spacing="2">
                                 <Label text="Rose Delgado" styleClass="h3" />
                                 <Label text="@rdelgado * Charleston, SC" styleClass="text-muted" />
                             </VBox>
                         </HBox>
+                        <Separator />
                     </VBox>
-                    <HBox alignment="CENTER_LEFT" spacing="12" >
+                    <HBox alignment="CENTER_LEFT" spacing="12" styleClass="card">
+                        <padding>
+                            <Insets top="10" right="14" bottom="10" left="14" />
+                        </padding>
                         <VBox HBox.hgrow="ALWAYS">
                             <Label text="Available to Help" styleClass="h3" />
                             <Label text="Turn off when you're done for the day." styleClass="text-muted" wrapText="true" />
                         </VBox>
                         <ToggleButton fx:id="availableToggle" />
                     </HBox>
-                    <VBox spacing="10">
+                    <VBox spacing="10" styleClass="card">
+                        <padding>
+                            <Insets top="10" right="14" bottom="10" left="14" />
+                        </padding>
                         <Label text="Fields of expertise" styleClass="h3" />
                         <FlowPane hgap="8" vgap="8">
                             <ToggleButton fx:id="expTravel" text="Travel" selected="true" />
@@ -46,7 +56,10 @@
                     </VBox>
                 </VBox>
                 <VBox spacing="16" HBox.hgrow="ALWAYS">
-                    <VBox spacing="12">
+                    <VBox spacing="12" styleClass="card">
+                        <padding>
+                            <Insets top="10" right="14" bottom="10" left="14" />
+                        </padding>
                         <Label text="Credentials" styleClass="h2" />
                         <VBox fx:id="credentialsListVBox" spacing="10">
                             <HBox alignment="CENTER_LEFT" >
@@ -65,7 +78,10 @@
                             </HBox>
                         </VBox>
                     </VBox>
-                    <VBox spacing="12">
+                    <VBox spacing="12" styleClass="card">
+                        <padding>
+                            <Insets top="10" right="14" bottom="10" left="14" />
+                        </padding>
                         <Label text="Add a credential" styleClass="h2" />
                         <GridPane hgap="16" vgap="12">
                             <columnConstraints>
@@ -76,15 +92,18 @@
                                 <Label text="Type" styleClass="field-label" />
                                 <ComboBox fx:id="credentialTypeCombo" maxWidth="Infinity" />
                             </VBox>
+                            <VBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                                <Label text="Expiration date" styleClass="field-label" />
+                                <DatePicker fx:id="expirationField" promptText="MM / YYYY" maxWidth="Infinity"/>
+                            </VBox>
                             <VBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="1">
                                 <Label text="Issued by" styleClass="field-label" />
                                 <TextField fx:id="issuedByField" promptText="e.g. SC Board of Nursing" />
                             </VBox>
-                            <VBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="0">
-                                <Label text="Expiration date" styleClass="field-label" />
-                                <DatePicker fx:id="expirationField" promptText="MM / YYYY" />
+                            <VBox spacing="4" alignment="BOTTOM_LEFT" GridPane.rowIndex="1" GridPane.columnIndex="1">
+                                <Button fx:id="uploadProofButton" text="+ Upload proof" maxWidth="Infinity" onAction="#handleUploadProof" />
                             </VBox>
-                            <VBox spacing="4" alignment="BOTTOM_RIGHT" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                            <VBox spacing="4" alignment="BOTTOM_RIGHT" GridPane.columnIndex="1" GridPane.rowIndex="2">
                                 <Button text="Submit for Verification" onAction="#handleSubmitCredential" />
                             </VBox>
                         </GridPane>

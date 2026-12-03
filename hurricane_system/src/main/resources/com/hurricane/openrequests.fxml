@@ -10,33 +10,39 @@ fx:controller="com.controllers.OpenRequestsController">
       <fx:include source="nav.fxml" />
     </top>
     <center>
-        <HBox spacing="24.0">
+        <HBox spacing="18.0" maxWidth="1060.0" BorderPane.alignment="TOP_CENTER">
             <padding>
-                <Insets bottom="24.0" left="40.0" right="40.0" top="24.0" />
+                <Insets bottom="24.0" left="24.0" right="24.0" top="24.0" />
             </padding>
             <VBox spacing="14" HBox.hgrow="ALWAYS">   
                 <Label text="open Requests" styleClass="h1" />
                 <Label text="" styleClass="text-secondary" />
                 <HBox spacing="8">
                     <ToggleButton fx:id="filterAll" text="All Types" selected="true" onAction="#handleFilter"/>
-                    <ToggleButton fx:id="filterTravel" text="Type 1" onAction="#handleFilter" />
-                    <ToggleButton fx:id="filterMedical" text="Type 2" onAction="#handleFilter" />
-                    <ToggleButton fx:id="filterResource" text="Type 3" onAction="#handleFilter"  />
-                    <ToggleButton fx:id="filterAssistance" text="Other" onAction="#handleFilter"  />
+                    <ToggleButton fx:id="filterTravel" text="Travel" onAction="#handleFilter" />
+                    <ToggleButton fx:id="filterMedical" text="Medical" onAction="#handleFilter" />
+                    <ToggleButton fx:id="filterResource" text="Resource" onAction="#handleFilter"  />
+                    <ToggleButton fx:id="filterAssistance" text="Assistance" onAction="#handleFilter"  />
                 </HBox>
                 <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS">
                     <VBox fx:id="requestListVBox" spacing="10" />
                 </ScrollPane>
             </VBox>
-            <VBox spacing="16" prefWidth="320" minWidth="320">
-                <HBox alignment="CENTER_LEFT" spacing="12">
+            <VBox spacing="16" prefWidth="340" minWidth="340">
+                <HBox alignment="CENTER_LEFT" spacing="12" styleClass="card">
+                    <padding>
+                        <Insets top="10" right="14" bottom="10" left="14" />
+                    </padding>
                     <VBox HBox.hgrow="ALWAYS">
                         <Label text="Available to help" styleClass="h3" />
                         <Label text="Dispatchers can send you requests" styleClass="text-muted" />
                     </VBox>
                     <ToggleButton fx:id="availableToggle" />
                 </HBox>
-                <VBox fx:id="activeAssignmentCard" spacing="10">
+                <VBox fx:id="activeAssignmentCard" spacing="10" styleClass="card">
+                    <padding>
+                        <Insets top="10" right="14" bottom="10" left="14" />
+                    </padding>
                     <HBox alignment="CENTER_LEFT">
                         <Label text="Your active assignment" styleClass="text-muted" HBox.hgrow="ALWAYS"/>
                         <Label fx:id="activeStatusBadge" text="IN PROGRESS" styleClass="text-warning" />
@@ -45,9 +51,12 @@ fx:controller="com.controllers.OpenRequestsController">
                     <Label fx:id="activeMetaLabel" text="#SK-1042 * Gary Carter * Party of 3 + dog" styleClass="text-muted" />
                     <Button text="Open Assignment" maxWidth="Infinity" onAction="#handleOpenAssignment" />
                 </VBox>
-                <VBox spacing="8">
+                <VBox spacing="8" styleClass="card">
+                    <padding>
+                        <Insets top="10" right="14" bottom="10" left="14" />
+                    </padding>
                     <Label text="Your expertise" styleClass="h3" />
-                    <Label text="TRAVEL" styleClass="text-primary" />
+                    <Label text="TRAVEL" styleClass="pill, text-primary" />
                     <Label text="Add credentials like CPR or First Aid in your profile to get Medical requests" wrapText="true" styleClass="text-muted" />
                 </VBox>
             </VBox>

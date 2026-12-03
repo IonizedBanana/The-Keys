@@ -9,9 +9,9 @@
     </top>
     <center>
         <ScrollPane fitToWidth="true">
-            <VBox spacing="18">
+            <VBox spacing="18.0" maxWidth="1060.0" BorderPane.alignment="TOP_CENTER">
                 <padding>
-                    <Insets bottom="24" left="60" right="60" top="24" />
+                    <Insets bottom="24.0" left="24.0" right="24.0" top="24.0" />
                 </padding>
                 <HBox alignment="CENTER_LEFT" spacing="12">
                     <VBox HBox.hgrow="ALWAYS" spacing="4">
@@ -26,7 +26,10 @@
                 </HBox>
                 <HBox spacing="20">
                     <VBox spacing="16" HBox.hgrow="ALWAYS">
-                        <VBox spacing="10">
+                        <VBox spacing="10" styleClass="card">
+                            <padding>
+                                <Insets top="10" right="14" bottom="10" left="14" />
+                            </padding>
                             <Label text="Pickup" styleClass="h2" />
                             <GridPane hgap="20" vgap="8">
                                 <columnConstraints>
@@ -38,19 +41,25 @@
                                 <Label text="Address" styleClass="text-muted" GridPane.rowIndex="1" GridPane.columnIndex="0" />
                                 <Label fx:id="addressLabel" text="48 Tradd St, Charleston, SC 29401" GridPane.rowIndex="1" GridPane.columnIndex="1" />
                                 <Label text="Situation" styleClass="text-muted" GridPane.rowIndex="2" GridPane.columnIndex="0" />
-                                <Label fx:id="situationLabel" wrapText="true" GridPane.rowIndex="2" GridPane.columnIndex="1" />
+                                <Label fx:id="situationLabel" text="-" wrapText="true" GridPane.rowIndex="2" GridPane.columnIndex="1" />
                                 <Label text="Medical note" styleClass="text-muted" GridPane.rowIndex="3" GridPane.columnIndex="0" />
-                                <Label fx:id="medicalNoteLabel" wrapText="true" GridPane.rowIndex="3" GridPane.columnIndex="1" />
+                                <Label fx:id="medicalNoteLabel" text="-" wrapText="true" GridPane.rowIndex="3" GridPane.columnIndex="1" />
                             </GridPane>
                         </VBox>
-                        <VBox fx:id="partyVBox" spacing="8">
+                        <VBox fx:id="partyVBox" spacing="8" styleClass="card">
+                            <padding>
+                                <Insets top="10" right="14" bottom="10" left="14" />
+                            </padding>
                             <Label text="Party" styleClass="h2" />
                             <Label text="Gary Carter * 41 * Father" />
                             <Label text="Megan Carter * 39 * Mother" />
                             <Label text="Sophie Carter * 9 * Daughter" />
                             <Label text="Buddy (dog) * 4 * Dog" />
                         </VBox>
-                        <VBox spacing="10">
+                        <VBox spacing="10" styleClass="card">
+                            <padding>
+                                <Insets top="10" right="14" bottom="10" left="14" />
+                            </padding>
                             <Label text="Update status" styleClass="h2" />
                             <HBox spacing="10">
                                 <ToggleButton fx:id="statusAssigned" text="Assigned" maxWidth="Infinity" HBox.hgrow="ALWAYS" />
@@ -60,20 +69,30 @@
                             <Label text="The shelter marks the request complete when it checks your party in." styleClass="text-muted" />
                         </VBox>
                     </VBox>
-                    <VBox spacing="16" prefWidth="360" minWidth="360">
-                        <VBox spacing="10">
+                    <VBox spacing="16" prefWidth="390" minWidth="390">
+                        <VBox spacing="10" styleClass="card">
+                            <padding>
+                                <Insets top="10" right="14" bottom="10" left="14" />
+                            </padding>
                             <HBox alignment="CENTER_LEFT">
                                 <Label text="Best Shelter for this party" styleClass="h2" HBox.hgrow="ALWAYS"/>
                                 <Label text="CLOSEST DRIVE" styleClass="text-primary" />
                             </HBox>
-                            <VBox spacing="4">
+                            <VBox spacing="6" styleClass="sub-card">
+                                <padding>
+                                    <Insets top="12" right="14" bottom="12" left="14" />
+                                </padding>
                                 <Label fx:id="BestShelterName" text="Zucker Middle School" styleClass="h3" />
                                 <Label fx:id="BestShelterMeta" text="3.5 mi * 129 spaces open * Pet friendly * Medical staff" wrapText="true" styleClass="text-secondary" />
+                                <Label fx:id="bestShelterNeeds" text="Needs: pet friendly (Buddy) and medical staff (medical note)." wrapText="true" styleClass="text-muted" />
+                                <Label fx:id="otherFitsLabel" text="Other fits: Cane Bay High School * Macedonia Middle School" wrapText="true" styleClass="text-muted" />
                             </VBox>
-                            <Label fx:id="bestShelterNeeds" text="Needs: pet friendly (Buddy) and medical staff (medical note)." wrapText="true" styleClass="text-muted" />
-                            <Label fx:id="otherFitsLabel" text="Other fits: Cane Bay High School * Macedonia Middle School" wrapText="true" styleClass="text-muted" />
+
                         </VBox>
-                        <VBox fx:id="directionsVBox" spacing="8">
+                        <VBox fx:id="directionsVBox" spacing="8" styleClass="card">
+                            <padding>
+                                <Insets top="10" right="14" bottom="10" left="14" />
+                            </padding>
                             <Label text="Directions * 14 min, 9.8 mi" styleClass="h2" />
                             <Label text="1. Head north on Calhoun St toward King St" styleClass="text-secondary" />
                             <Label text="2. Turn left onto Meeting St" styleClass="text-secondary" />

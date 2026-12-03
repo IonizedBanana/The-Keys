@@ -12,6 +12,7 @@ import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
+import javafx.geometry.*;
 /**
  * 
  * OpenRequestsController
@@ -58,6 +59,8 @@ public class OpenRequestsController {
     private HBox createRequestRow(Request request) {
         HBox card = new HBox(14);
         card.setAlignment(Pos.CENTER_LEFT);
+        card.getStyleClass().add("card");
+        card.setPadding(new Insets(14, 16, 14, 16));
         VBox textColumn = new VBox(4);
         HBox.setHgrow(textColumn, Priority.ALWAYS);
         HBox titleRow = new HBox(8);
@@ -80,10 +83,10 @@ public class OpenRequestsController {
         } else {
             badgeLabel.setVisible(false);
             badgeLabel.setManaged(false);
-            titleLabel.setStyle("-fx-cursor: hand;");
-            titleLabel.setOnMouseClicked(e -> { RequestPreviewController.selectedRequest = request; 
+            card.setStyle("-fx-cursor: hand;");
+            card.setOnMouseClicked(e -> { RequestPreviewController.selectedRequest = request; 
                 try {
-                    App.setRoot("request-preview.fxml");
+                    App.setRoot("request-preview");
                 } catch (IOException e1) {
                     e1.printStackTrace();
                 } });

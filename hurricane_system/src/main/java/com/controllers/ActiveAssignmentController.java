@@ -45,7 +45,13 @@ public class ActiveAssignmentController {
         statusAssigned.setToggleGroup(statusGroup);
         statusInProgress.setToggleGroup(statusGroup);
         statusMoreInfo.setToggleGroup(statusGroup);
-
+        if (activeRequest.getStatus() == ResponseStatus.ASSIGNED) {
+            statusAssigned.setSelected(true);
+        } else if (activeRequest.getStatus() == ResponseStatus.IN_PROGRESS) {
+            statusInProgress.setSelected(true);
+        } else {
+            statusMoreInfo.setSelected(true);
+        }
         statusGroup.selectedToggleProperty().addListener((obs, oldVal, newVal) -> {
             if (newVal != null) {
                 String text = ((ToggleButton) newVal).getText();
