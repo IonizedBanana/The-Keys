@@ -102,7 +102,7 @@ public class Dispatcher extends User {
         temp.add(volunteer.getAddress());
 
         //send notification to volunteer as an alert
-        Alert notification = new Alert(temp, "Dispatcher has assigned you to the following request \n"+request, this.username, Date.from(Instant.now()));
+        Alert notification = new Alert(temp, "Dispatcher has assigned "+volunteer.getUsername()+" to the following request \n"+request, this.username, Date.from(Instant.now()));
         volunteer.receiveAlert(notification);
 
         //Make an arrayList with the victim's address.
@@ -110,7 +110,7 @@ public class Dispatcher extends User {
         temp.add(request.getRequesteeUser().getAddress());
 
         //send notification to victim as an alert
-        notification = new Alert(temp, "Dispatcher has assigned"+volunteer.firstName+" "+volunteer.lastName+"to your request", this.username, Date.from(Instant.now()));
+        notification = new Alert(temp, "Dispatcher has assigned"+volunteer.firstName+" "+volunteer.lastName+"to "+request.getRequesteeUser().getUsername()+" request", this.username, Date.from(Instant.now()));
         request.getRequesteeUser().receiveAlert(notification); 
         
     }

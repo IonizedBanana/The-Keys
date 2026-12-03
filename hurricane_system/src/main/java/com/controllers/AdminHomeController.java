@@ -44,6 +44,9 @@ public class AdminHomeController {
     @FXML 
     private Button hurricaneButton;
 
+        @FXML 
+    private Button alertButton;
+
     @FXML
     private void initialize() {
         navController.setActive(NavController.Page.HOME);
@@ -103,5 +106,10 @@ public class AdminHomeController {
     @FXML
     private void SwitchToHurricanes() throws IOException {
         App.setRoot("admin-hurricanes");
+    }
+
+        @FXML
+    private void switchToSendAlert() throws IOException {
+        App.setRoot("admin-send-alert");
     }
 }

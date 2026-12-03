@@ -61,7 +61,7 @@
                                        <children>
                                           <Label styleClass="h3" text="Send Alert" />
                                           <Region HBox.hgrow="ALWAYS" />
-                                          <Label styleClass="tag, tag-neutral" text="COMING SOON" />
+                                          <Button fx:id="alertButton" mnemonicParsing="false" onAction="#switchToSendAlert" text="Go" />
                                        </children>
                                     </HBox>
                                     <Label styleClass="text-secondary" text="Warn everyone in an area with a message about what to do." wrapText="true" />

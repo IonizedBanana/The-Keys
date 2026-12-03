@@ -108,6 +108,8 @@ public class Alert {
             if (user.getAddress().isWithin(a, 25)){
                 return true;
             }
+            if (user.getAddress().getCity().equals(a.getCity()) && user.getAddress().getState().equals(a.getState()))
+                return true;
         }
         return false;
     }

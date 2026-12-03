@@ -7,6 +7,7 @@ import com.model.Hurricane;
 import com.model.HurricaneApplication;
 import com.model.HurricaneList;
 import com.model.location.Address;
+import com.model.users.Admin;
 import com.model.users.User;
 
 import javafx.fxml.FXML;
@@ -45,8 +46,12 @@ public class AdminAddHurricaneController {
         int category = Integer.parseInt(categoryButton.getText());
         HurricaneApplication app = HurricaneApplication.getInstance();
         Hurricane h = new Hurricane(name, (byte)category, new Address(city, state));
+        Admin admin = (Admin) app.getCurrentUser();
+        admin.addHurricane(h);
+        /*
         HurricaneList.getInstance().addHurricane(h);
         HurricaneList.getInstance().save();
+        */
         app.saveData();
         back();
     }
