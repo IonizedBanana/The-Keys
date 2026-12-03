@@ -5,10 +5,8 @@ import java.io.IOException;
 import com.hurricane.App;
 import com.model.Hurricane;
 import com.model.HurricaneApplication;
-import com.model.HurricaneList;
 import com.model.location.Address;
 import com.model.users.Admin;
-import com.model.users.User;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;

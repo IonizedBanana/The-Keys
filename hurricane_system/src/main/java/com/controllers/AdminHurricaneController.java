@@ -1,20 +1,12 @@
 package com.controllers;
 
 import java.io.IOException;
-import java.time.LocalTime;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
-import java.util.UUID;
 
 import com.hurricane.App;
 import com.model.Hurricane;
-import com.model.HurricaneApplication;
 import com.model.HurricaneList;
-import com.model.HurricaneStatus;
-import com.model.Shelter;
-import com.model.location.Address;
-import com.model.users.User;
 
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
@@ -42,7 +34,6 @@ public class AdminHurricaneController {
         @FXML
         private void initialize() {
             navController.setActive(NavController.Page.HOME);
-            HurricaneApplication app = HurricaneApplication.getInstance();
 
             HashMap<String, Hurricane> hurricanes = HurricaneList.getInstance().getHurricaneList();
             ArrayList<Hurricane> h = new ArrayList<Hurricane>();
@@ -92,12 +83,6 @@ public class AdminHurricaneController {
 
         @FXML 
         private void addHurricane() throws IOException {
-            // TODO make screen to add a hurricane
-            // temporary code
-            /*
-            HurricaneList.getInstance().addHurricane(new Hurricane("McDirk", (byte)1, new Address("Columbia", "SC")));
-            HurricaneList.getInstance().save();
-            */
            App.setRoot("admin-add-hurricane");
         }
 }

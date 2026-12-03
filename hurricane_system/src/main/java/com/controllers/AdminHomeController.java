@@ -9,7 +9,6 @@ import com.model.HurricaneApplication;
 import com.model.Request;
 import com.model.RequestList;
 import com.model.ResponseStatus;
-import com.model.Shelter;
 import com.model.users.User;
 
 import javafx.fxml.FXML;
@@ -19,16 +18,6 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
-/**
- * Controls the placeholder home screens for volunteers, dispatchers, shelter
- * workers and admins (victims use {@link HomeController}).
- *
- * <p>Each role has its own fxml (volunteer-home, dispatcher-home,
- * shelterworker-home, admin-home) listing the features still to come. This
- * controller fills in the greeting and a few live numbers for the role.</p>
- *
- * TODO replace with the real role screens from the prototype
- */
 public class AdminHomeController {
 
     /** Injected from the fx:include with fx:id="nav". */
