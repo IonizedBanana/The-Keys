@@ -89,16 +89,20 @@ public class Shelter {
   }
 
   public void addResource(Resource resource) {
-    if (resource == null) {
+    if (resource == null || resource.getQuantity() == 0) {
+      return;
+    } else if (resources.contains(resource)) {
       return;
     }
     resources.add(resource);
   }
 
-  public void updateResource(Resource resource, double quantity) {
-    for (Resource r : resources) {
-      if (r.equals(resource)) {
-        r.updateQuantity(quantity);
+  public void updateResource(Resource resource, double delta) {
+    if (resources.contains(resource)) {
+      for (Resource r : resources) {
+        if (r.equals(resource) && r.getQuantity() + delta >= 0) {
+          r.updateQuantity(delta);
+        }
       }
     }
   }
