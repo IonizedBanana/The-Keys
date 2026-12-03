@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.layout.BorderPane?>
@@ -9,7 +10,8 @@
 <?import javafx.scene.layout.VBox?>
 
 <!-- Placeholder home for dispatchers until their real screens are built -->
-<BorderPane xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.controllers.RoleHomeController">
+
+<BorderPane xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.controllers.DispatcherHomeController">
    <top>
       <fx:include fx:id="nav" source="nav.fxml" />
    </top>
@@ -26,10 +28,10 @@
                         <HBox alignment="CENTER_LEFT" spacing="12.0">
                            <children>
                               <Label fx:id="greetingLabel" styleClass="h1" />
-                              <Label text="DISPATCHER" styleClass="tag, tag-info" />
+                              <Label styleClass="tag, tag-info" text="DISPATCHER" />
                            </children>
                         </HBox>
-                        <Label text="Here&#x27;s where requests stand right now." styleClass="text-secondary" />
+                        <Label styleClass="text-secondary" text="Here's where requests stand right now." />
                      </children>
                   </VBox>
 
@@ -38,43 +40,43 @@
 
                   <VBox spacing="12.0">
                      <children>
-                        <Label text="Your tools" styleClass="h2" />
+                        <Label styleClass="h2" text="Your tools" />
                         <HBox spacing="20.0">
                            <children>
-                              <VBox spacing="10.0" styleClass="card" HBox.hgrow="ALWAYS" prefWidth="0.0">
+                              <VBox prefWidth="0.0" spacing="10.0" styleClass="card" HBox.hgrow="ALWAYS">
                                  <children>
                                     <HBox alignment="CENTER_LEFT">
                                        <children>
-                                          <Label text="Dispatch Board" styleClass="h3" />
+                                          <Label styleClass="h3" text="Dispatch Board" />
                                           <Region HBox.hgrow="ALWAYS" />
-                                          <Label text="COMING SOON" styleClass="tag, tag-neutral" />
+                                          <Button fx:id="boardButton" mnemonicParsing="false" onAction="#switchToBoard" text="Go" />
                                        </children>
                                     </HBox>
-                                    <Label text="See every open request sorted by urgency, and who is handling it." styleClass="text-secondary" wrapText="true" />
+                                    <Label styleClass="text-secondary" text="See every open request sorted by urgency, and who is handling it." wrapText="true" />
                                  </children>
                               </VBox>
-                              <VBox spacing="10.0" styleClass="card" HBox.hgrow="ALWAYS" prefWidth="0.0">
+                              <VBox prefWidth="0.0" spacing="10.0" styleClass="card" HBox.hgrow="ALWAYS">
                                  <children>
                                     <HBox alignment="CENTER_LEFT">
                                        <children>
-                                          <Label text="Assign Volunteers" styleClass="h3" />
+                                          <Label styleClass="h3" text="Assign Volunteers" />
                                           <Region HBox.hgrow="ALWAYS" />
-                                          <Label text="COMING SOON" styleClass="tag, tag-neutral" />
+                                          <Label styleClass="tag, tag-neutral" text="COMING SOON" />
                                        </children>
                                     </HBox>
-                                    <Label text="Match a request to a nearby volunteer on shift with the right expertise." styleClass="text-secondary" wrapText="true" />
+                                    <Label styleClass="text-secondary" text="Match a request to a nearby volunteer on shift with the right expertise." wrapText="true" />
                                  </children>
                               </VBox>
-                              <VBox spacing="10.0" styleClass="card" HBox.hgrow="ALWAYS" prefWidth="0.0">
+                              <VBox prefWidth="0.0" spacing="10.0" styleClass="card" HBox.hgrow="ALWAYS">
                                  <children>
                                     <HBox alignment="CENTER_LEFT">
                                        <children>
-                                          <Label text="Request More Info" styleClass="h3" />
+                                          <Label styleClass="h3" text="Request More Info" />
                                           <Region HBox.hgrow="ALWAYS" />
-                                          <Label text="COMING SOON" styleClass="tag, tag-neutral" />
+                                          <Label styleClass="tag, tag-neutral" text="COMING SOON" />
                                        </children>
                                     </HBox>
-                                    <Label text="Ask the requester for details before sending help, and close out finished requests." styleClass="text-secondary" wrapText="true" />
+                                    <Label styleClass="text-secondary" text="Ask the requester for details before sending help, and close out finished requests." wrapText="true" />
                                  </children>
                               </VBox>
                            </children>
