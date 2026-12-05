@@ -9,7 +9,7 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.controllers.AdminHomeController">
+<BorderPane xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.controllers.AdminHomeController">
    <top>
       <fx:include fx:id="nav" source="nav.fxml" />
    </top>
@@ -71,7 +71,7 @@
                                        <children>
                                           <Label styleClass="h3" text="Verifications" />
                                           <Region HBox.hgrow="ALWAYS" />
-                                          <Label styleClass="tag, tag-neutral" text="COMING SOON" />
+                                          <Button fx:id="verificationButton" mnemonicParsing="false" onAction="#switchToVerification" text="Go" />
                                        </children>
                                     </HBox>
                                     <Label styleClass="text-secondary" text="Review volunteer credentials and confirm shelter capacity." wrapText="true" />
