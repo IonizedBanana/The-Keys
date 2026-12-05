@@ -1,7 +1,7 @@
 package com.model;
 
 /*
- * Resources are the same resource when their type, description and unit match
+ * Resources are the same resource when their type and unit match
  * (Resource.equals). updateResource takes a delta (change in quantity), not a new quantity.
  *
  * +--------------------------------------------------+------------------------------------------+
@@ -9,7 +9,7 @@ package com.model;
  * +--------------------------------------------------+------------------------------------------+
  * | Add a resource                                   | the resource ends up in the shelter      |
  * | Add the same resource object twice               | adding must not duplicate it             |
- * | Add an equal (type/description/unit) resource    | an equal resource is the same resource,  |
+ * | Add an equal (type/unit) resource                | an equal resource is the same resource,  |
  * |                                                  | so it must not duplicate either          |
  * | Add a null resource                              | nothing should be added                  |
  * | Add a resource with a negative quantity          | invalid amounts should not be added      |
@@ -22,8 +22,7 @@ package com.model;
  * | Update leaves other resources alone              | non-matching resources are unchanged     |
  * | Update by a negative delta that stays >= 0       | using up supplies is valid               |
  * | Update by a delta that uses up everything        | reaching exactly 0 is valid              |
- * | Update by a delta that makes quantity negative   | invalid, rejected with an exception      |
- * | A rejected update leaves the quantity unchanged  | invalid updates must not alter the data  |
+ * | Update by a delta that makes quantity negative   | invalid, ignored: quantity is unchanged  |
  * | Update by a delta of 0                           | nothing changes                          |
  * | Update a null resource                           | list and quantities are left alone (2)   |
  * | Update a resource the shelter doesn't have       | list and quantities are left alone (2)   |
@@ -31,7 +30,6 @@ package com.model;
  */
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayList;
@@ -128,7 +126,7 @@ public class TestShelter {
 
     shelter.recieveResource(resource("drinking water", 2));
 
-    assertEquals(5, shelter.getResources().get(0).getQuantity());
+    assertEquals(5, shelter.getResources().get(0).getQuantity(), 0.0);
   }
 
   // ---- updating a resource (by delta) ----
@@ -140,7 +138,7 @@ public class TestShelter {
 
     shelter.updateResource(target, 2);
 
-    assertEquals(5, target.getQuantity());
+    assertEquals(5, target.getQuantity(), 0.0);
   }
 
   @Test
@@ -148,24 +146,24 @@ public class TestShelter {
     Shelter shelter = newEmptyShelter();
     Resource target = resource("drinking water", 3);
     shelter.addResource(target);
-    shelter.addResource(resource("food", 7));
+    shelter.addResource(food(7));
 
     shelter.updateResource(target, 2);
 
-    assertEquals(5, target.getQuantity());
+    assertEquals(5, target.getQuantity(), 0.0);
   }
 
   @Test
   public void testUpdatingResourceLeavesOtherResourcesAlone() {
     Shelter shelter = newEmptyShelter();
     Resource target = resource("drinking water", 3);
-    Resource other = resource("food", 7);
+    Resource other = food(7);
     shelter.addResource(target);
     shelter.addResource(other);
 
     shelter.updateResource(target, 2);
 
-    assertEquals(7, other.getQuantity());
+    assertEquals(7, other.getQuantity(), 0.0);
   }
 
   @Test
@@ -176,7 +174,7 @@ public class TestShelter {
 
     shelter.updateResource(resource("drinking water", 1), 2);
 
-    assertEquals(5, stored.getQuantity());
+    assertEquals(5, stored.getQuantity(), 0.0);
   }
 
   @Test
@@ -187,7 +185,7 @@ public class TestShelter {
 
     shelter.updateResource(resource, -1);
 
-    assertEquals(2, resource.getQuantity());
+    assertEquals(2, resource.getQuantity(), 0.0);
   }
 
   @Test
@@ -198,31 +196,18 @@ public class TestShelter {
 
     shelter.updateResource(resource, -3);
 
-    assertEquals(0, resource.getQuantity());
+    assertEquals(0, resource.getQuantity(), 0.0);
   }
 
   @Test
-  public void testUpdatingResourceRejectsDeltaThatMakesQuantityNegative() {
+  public void testUpdatingResourceIgnoresDeltaThatMakesQuantityNegative() {
     Shelter shelter = newEmptyShelter();
     Resource resource = resource("drinking water", 3);
     shelter.addResource(resource);
 
-    assertThrows(IllegalArgumentException.class, () -> shelter.updateResource(resource, -4));
-  }
+    shelter.updateResource(resource, -4);
 
-  @Test
-  public void testRejectedUpdateLeavesQuantityUnchanged() {
-    Shelter shelter = newEmptyShelter();
-    Resource resource = resource("drinking water", 3);
-    shelter.addResource(resource);
-
-    try {
-      shelter.updateResource(resource, -4);
-    } catch (IllegalArgumentException expected) {
-      // rejection is checked in the test above
-    }
-
-    assertEquals(3, resource.getQuantity());
+    assertEquals(3, resource.getQuantity(), 0.0);
   }
 
   @Test
@@ -233,7 +218,7 @@ public class TestShelter {
 
     shelter.updateResource(resource, 0);
 
-    assertEquals(3, resource.getQuantity());
+    assertEquals(3, resource.getQuantity(), 0.0);
   }
 
   @Test
@@ -254,7 +239,7 @@ public class TestShelter {
 
     shelter.updateResource(null, 5);
 
-    assertEquals(3, resource.getQuantity());
+    assertEquals(3, resource.getQuantity(), 0.0);
   }
 
   @Test
@@ -262,7 +247,7 @@ public class TestShelter {
     Shelter shelter = newEmptyShelter();
     shelter.addResource(resource("drinking water", 3));
 
-    shelter.updateResource(resource("food", 7), 2);
+    shelter.updateResource(food(7), 2);
 
     assertEquals(1, shelter.getResources().size());
   }
@@ -273,13 +258,17 @@ public class TestShelter {
     Resource stored = resource("drinking water", 3);
     shelter.addResource(stored);
 
-    shelter.updateResource(resource("food", 7), 2);
+    shelter.updateResource(food(7), 2);
 
-    assertEquals(3, stored.getQuantity());
+    assertEquals(3, stored.getQuantity(), 0.0);
   }
 
   private Resource resource(String description, int quantity) {
     return new Resource(ResourceType.WATER, description, quantity, Unit.GALLONS);
+  }
+
+  private Resource food(int quantity) {
+    return new Resource(ResourceType.FOOD, "canned food", quantity, Unit.CANS);
   }
 
   private Shelter newEmptyShelter() {
