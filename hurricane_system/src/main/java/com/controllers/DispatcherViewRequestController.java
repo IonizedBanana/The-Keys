@@ -149,8 +149,8 @@ public class DispatcherViewRequestController {
     //
 
     @FXML
-    private void assign() {
-
+    private void assign() throws IOException {
+        App.setRoot("dispatcher-assign");
     }
 
     @FXML
