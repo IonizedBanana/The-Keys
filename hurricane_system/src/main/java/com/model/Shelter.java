@@ -103,6 +103,9 @@ public class Shelter {
       for (Resource r : resources) {
         if (r.equals(resource) && r.getQuantity() + delta >= 0) {
           r.updateQuantity(delta);
+          if (!r.getDescription().equalsIgnoreCase(resource.getDescription())) {
+            r.updateDescription(resource.getDescription());
+          }
         }
       }
     }

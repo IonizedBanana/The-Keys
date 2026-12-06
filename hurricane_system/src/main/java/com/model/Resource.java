@@ -56,6 +56,9 @@ public class Resource {
     public String getDescription() {
         return description;
     }
+    public void updateDescription(String description) {
+        this.description += (", " + description);
+    }
     public double getQuantity() {
         return quantity;
     }
@@ -76,8 +79,11 @@ public class Resource {
         if (!(other instanceof Resource) || other == null) {
             return false;
         }
-        return this.type == ((Resource)other).type &&
-               this.unit == ((Resource)other).unit;
+        if (this.unit != Unit.QTY) {
+            return this.type == ((Resource)other).type && this.unit == ((Resource)other).unit;
+        } else {
+            return this.type == ((Resource)other).type && this.unit == ((Resource)other).unit && this.description.equalsIgnoreCase(((Resource)other).description);
+        }
     }
     // public boolean equals(Resource other) {
     //     if (other == null) {
