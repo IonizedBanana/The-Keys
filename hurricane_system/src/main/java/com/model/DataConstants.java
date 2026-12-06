@@ -28,7 +28,6 @@ public class DataConstants {
   public static final String RESOURCE_QUANTITY = "quantity";
   public static final String RESOURCE_UNIT = "unit";
   public static final String RESOURCE_IS_LOW = "isLow";
-  public static final String RESOURCE_IS_OUT = "isOut";
 
   // user consts
   public static final String USER_FILE_PATH = "../json/user.json";

@@ -168,8 +168,7 @@ public class DataReader extends DataConstants {
     double quantity = ((Number) resourceObject.get(RESOURCE_QUANTITY)).doubleValue();
     Unit unit = getUnit((String) resourceObject.get(RESOURCE_UNIT));
     boolean isLow = (Boolean)resourceObject.get(RESOURCE_IS_LOW);
-    boolean isOut = (Boolean)resourceObject.get(RESOURCE_IS_OUT);
-    Resource resource = new Resource(type, description, quantity, unit, isLow, isOut);
+    Resource resource = new Resource(type, description, quantity, unit, isLow);
     return resource;
   }
 
