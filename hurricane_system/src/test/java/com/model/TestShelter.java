@@ -272,7 +272,7 @@ public class TestShelter {
   }
 
   private Shelter newEmptyShelter() {
-    return new Shelter(UUID.randomUUID(), "Test Shelter", null, 10, 0, 0,
+    return new Shelter(UUID.randomUUID(), "Test Shelter", null, 10, 0, new HashMap<>(),
         new ArrayList<>(), new ArrayList<>(), new HashMap<>(), new HashMap<>());
   }
 }
