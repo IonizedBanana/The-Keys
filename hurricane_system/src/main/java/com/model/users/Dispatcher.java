@@ -93,6 +93,9 @@ public class Dispatcher extends User {
             return;
         //Set the volunteer as not availible so it can't be assigned to somewhere else.
         volunteer.setAvailible(false);
+
+        volunteer.setAssignedRequest(request);
+
         //Mark the request as in progress
         request.updateStatus(ResponseStatus.IN_PROGRESS);
 
