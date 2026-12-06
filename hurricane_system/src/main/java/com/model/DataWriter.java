@@ -165,7 +165,6 @@ public class DataWriter extends DataConstants {
     resourceObject.put(RESOURCE_DESCRIPTION, resource.getDescription());
     resourceObject.put(RESOURCE_UNIT, resource.getUnit().toString());
     resourceObject.put(RESOURCE_IS_LOW, resource.getIsLow());
-    resourceObject.put(RESOURCE_IS_OUT, resource.getIsOut());
     return resourceObject;
   }
 
