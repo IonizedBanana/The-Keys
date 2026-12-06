@@ -162,6 +162,14 @@ public class ShelterWorkerHomeController {
     }
   }
 
+<<<<<<< HEAD
+=======
+  @FXML
+  private void handleTransfer() throws IOException {
+    App.setRoot("transfer");
+  }
+
+>>>>>>> ui
   /** Opens the dialog for receiving a new resource, then adds it to the shelter. */
   @FXML
   private void handleReceive() {

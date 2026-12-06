@@ -44,7 +44,7 @@
                               </HBox>
                            </children>
                         </VBox>
-                        <Button styleClass="secondary" text="Transfer Resources" />
+                        <Button onAction="#handleTransfer" styleClass="secondary" text="Transfer Resources" />
                      </children>
                   </HBox>
 
@@ -90,7 +90,11 @@
                      <children>
 
                         <!-- Incoming parties -->
+<<<<<<< HEAD
                         <VBox spacing="4.0" styleClass="card" HBox.hgrow="ALWAYS">
+=======
+                        <VBox spacing="4.0" styleClass="card" prefWidth="0.0" HBox.hgrow="ALWAYS">
+>>>>>>> ui
                            <children>
                               <HBox alignment="CENTER_LEFT">
                                  <children>
@@ -110,7 +114,11 @@
                         </VBox>
 
                         <!-- Resources -->
+<<<<<<< HEAD
                         <VBox spacing="4.0" styleClass="card" HBox.hgrow="ALWAYS">
+=======
+                        <VBox spacing="4.0" styleClass="card" prefWidth="0.0" HBox.hgrow="ALWAYS">
+>>>>>>> ui
                            <children>
                               <HBox alignment="CENTER_LEFT">
                                  <children>

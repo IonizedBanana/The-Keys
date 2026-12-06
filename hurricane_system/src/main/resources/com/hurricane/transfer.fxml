@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21.0.3-internal" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.controllers.TransferController">
+   <top>
+      <fx:include fx:id="nav" source="nav.fxml" />
+   </top>
+   <center>
+      <ScrollPane fitToWidth="true">
+         <content>
+            <VBox spacing="24.0">
+               <padding>
+                  <Insets bottom="40.0" left="48.0" right="48.0" top="32.0" />
+               </padding>
+               <children>
+                  <VBox spacing="6.0">
+                     <children>
+                        <Label styleClass="h1" text="Transfer Resources" />
+                        <Label styleClass="text-secondary" text="Send extra supplies to another shelter so more places can take people in." />
+                     </children>
+                  </VBox>
+
+                  <HBox alignment="TOP_LEFT" spacing="20.0">
+                     <children>
+
+                        <!-- Transfer form -->
+                        <VBox spacing="14.0" styleClass="card" HBox.hgrow="ALWAYS">
+                           <children>
+                              <Label styleClass="h3" text="What are you sending?" />
+
+                              <HBox spacing="14.0">
+                                 <children>
+                                    <VBox spacing="6.0" HBox.hgrow="ALWAYS">
+                                       <children>
+                                          <Label styleClass="field-label" text="Resource" />
+                                          <ComboBox fx:id="resourceBox" maxWidth="Infinity" />
+                                       </children>
+                                    </VBox>
+                                    <VBox spacing="6.0" prefWidth="110.0">
+                                       <children>
+                                          <Label styleClass="field-label" text="Amount" />
+                                          <TextField fx:id="amountField" />
+                                       </children>
+                                    </VBox>
+                                    <VBox spacing="6.0" prefWidth="120.0">
+                                       <children>
+                                          <Label styleClass="field-label" text="Unit" />
+                                          <Label fx:id="unitLabel" alignment="CENTER_LEFT" minHeight="34.0" styleClass="h3" />
+                                       </children>
+                                    </VBox>
+                                 </children>
+                              </HBox>
+
+                              <VBox spacing="6.0">
+                                 <children>
+                                    <Label styleClass="field-label" text="Send to" />
+                                    <ComboBox fx:id="targetBox" maxWidth="Infinity" promptText="Choose a shelter" />
+                                 </children>
+                              </VBox>
+
+                              <!-- before and after for both shelters -->
+                              <HBox spacing="20.0" styleClass="stat">
+                                 <children>
+                                    <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+                                       <children>
+                                          <Label fx:id="fromNameLabel" styleClass="caption" />
+                                          <Label fx:id="fromChangeLabel" styleClass="h3" />
+                                       </children>
+                                    </VBox>
+                                    <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+                                       <children>
+                                          <Label fx:id="toNameLabel" styleClass="caption" />
+                                          <Label fx:id="toChangeLabel" styleClass="h3" />
+                                       </children>
+                                    </VBox>
+                                 </children>
+                              </HBox>
+
+                              <Label fx:id="errorLabel" styleClass="error-label" wrapText="true" />
+
+                              <HBox alignment="CENTER_RIGHT" spacing="12.0">
+                                 <children>
+                                    <Region HBox.hgrow="ALWAYS" />
+                                    <Button onAction="#handleCancel" styleClass="secondary" text="Cancel" />
+                                    <Button fx:id="sendButton" onAction="#handleSend" text="Send Transfer" />
+                                 </children>
+                              </HBox>
+                           </children>
+                        </VBox>
+
+                        <!-- Other shelters that are low or out -->
+                        <VBox minWidth="320.0" prefWidth="320.0" spacing="4.0" styleClass="card">
+                           <children>
+                              <Label styleClass="h3" text="Shelters running low" />
+                              <VBox fx:id="lowList" />
+                           </children>
+                        </VBox>
+                     </children>
+                  </HBox>
+               </children>
+            </VBox>
+         </content>
+      </ScrollPane>
+   </center>
+</BorderPane>
