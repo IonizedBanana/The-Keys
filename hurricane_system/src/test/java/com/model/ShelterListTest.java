@@ -72,7 +72,7 @@ public class ShelterListTest {
             new Address("123 Main St", "Cityville", "State", "12345"),
             100,
             50,
-            10,
+            new java.util.HashMap<String, Victim.Party>(),
             new java.util.ArrayList<Resource>(),
             new java.util.ArrayList<Accomodation>(),
             new java.util.HashMap<String, Victim.Person>(),
@@ -233,13 +233,13 @@ public class ShelterListTest {
     //---------------------------------------------------------------------------Shelter Capacity Tests--------------------------------------------------------------------------//
     @Test
     public void testAvailableNullSpace() {
-        Shelter shelter = new Shelter(null, null, null, 0, 0, 0, null, null, null, null);
+        Shelter shelter = new Shelter(null, null, null, 0, 0, new java.util.HashMap<String, Victim.Party>(), null, null, null, null);
         assertTrue(shelter.availableSpace() == 0);
     }
     @Test
     public void testAvailableSpace() {
-        Shelter shelter = new Shelter(null, null, null, 0, 0, 0, null, null, null, null);  
-        shelter.notify(10);
+        Shelter shelter = new Shelter(null, null, null, 0, 0, new java.util.HashMap<String, Victim.Party>(), null, null, null, null);  
+        shelter.notify(new Victim().new Party("party", 10, 0, new ArrayList<Victim.Person>()));
         assertTrue(shelter.availableSpace() == -10);
     }
     @Test
@@ -271,31 +271,31 @@ public class ShelterListTest {
     }
     @Test
     public void testNotifyNegativeThree() {
-        Shelter shelter = new Shelter(null, null, null, 0, 0, 0, null, null, null, null);
-        shelter.notify(-3);
-        assertTrue(shelter.getExpectedArrivals() == -3);
+        Shelter shelter = new Shelter(null, null, null, 0, 0, new java.util.HashMap<String, Victim.Party>(), null, null, null, null);
+        shelter.notify(new Victim().new Party("party", -3, 0, new ArrayList<Victim.Person>()));
+        assertTrue(shelter.availableSpace() == 3);
     }
     @Test
     public void testNotifyZero() {
-        Shelter shelter = new Shelter(null, null, null, 0, 0, 0, null, null, null, null);
-        shelter.notify(0);
-        assertTrue(shelter.getExpectedArrivals() == 0);
+        Shelter shelter = new Shelter(null, null, null, 0, 0, new java.util.HashMap<String, Victim.Party>(), null, null, null, null);
+        shelter.notify(new Victim().new Party("party", 0, 0, new ArrayList<Victim.Person>()));
+        assertTrue(shelter.availableSpace() == 0);
     }
     @Test
     public void testNotifyOne() {
-        Shelter shelter = new Shelter(null, null, null, 0, 0, 0, null, null, null, null);
-        shelter.notify(1);
-        assertTrue(shelter.getExpectedArrivals() == 1);
+        Shelter shelter = new Shelter(null, null, null, 0, 0, new java.util.HashMap<String, Victim.Party>(), null, null, null, null);
+        shelter.notify(new Victim().new Party("party", 1, 0, new ArrayList<Victim.Person>()));
+        assertTrue(shelter.availableSpace() == -1);
     }
     @Test
     public void testIsOutOfSuppliesNUll() {
-        Shelter shelter = new Shelter(null, null, null, 0, 0, 0, new java.util.ArrayList<Resource>(), null, null, null);
+        Shelter shelter = new Shelter(null, null, null, 0, 0, new java.util.HashMap<String, Victim.Party>(), new java.util.ArrayList<Resource>(), null, null, null);
         assertTrue(shelter.isOutOfSupplies());
     }
     @Test
     public void testRegisterArrivalNull() {
         Shelter shelter = ShelterList.getInstance().getShelter("amcdirk");
-        shelter.registerArrival(1, null);
+        shelter.registerArrival(new Victim().new Party("party", 1, 0, null));
         assertTrue(shelter.getUsedCapacity() == 51);
     }
     @Test
@@ -303,21 +303,21 @@ public class ShelterListTest {
         Shelter shelter = ShelterList.getInstance().getShelter("amcdirk");
         ArrayList<Victim.Person> party = new ArrayList<>();
         party.add(new Victim().new Person("John Doe", (byte) 30, false, "None"));
-        shelter.registerArrival(1, party);
+        shelter.registerArrival(new Victim().new Party("party", 1, 0, party));
         assertTrue(shelter.getUsedCapacity() == 51);
     }
     @Test
     public void testUnregisterArrival() {
-        Shelter shelter = new Shelter(null, null, null, 0, 0, 0, null, null, new java.util.HashMap<String, Victim.Person>(), null);
+        Shelter shelter = new Shelter(null, null, null, 0, 0, new java.util.HashMap<String, Victim.Party>(), null, null, new java.util.HashMap<String, Victim.Person>(), null);
         ArrayList<Victim.Person> party = new ArrayList<>();
         party.add(new Victim().new Person("John Doe", (byte) 30, false, "None"));
-        shelter.registerArrival(1, party);
+        shelter.registerArrival(new Victim().new Party("party", 1, 0, party));
         assertTrue(shelter.getUsedCapacity() == 1);
     }
     @Test
     public void testUnregisterArrivalNull() {
         Shelter shelter = ShelterList.getInstance().getShelter("amcdirk");
-        shelter.registerArrival(1, null);
+        shelter.registerArrival(new Victim().new Party("party", 1, 0, null));
         assertTrue(shelter.getUsedCapacity() == 51);
     }
     @Test
@@ -353,7 +353,7 @@ public class ShelterListTest {
             new Address("456 Elm St", "Townsville", "State", "67890"),
             200,
             100,
-            20,
+            new java.util.HashMap<String, Victim.Party>(),
             new java.util.ArrayList<Resource>(),
             new java.util.ArrayList<Accomodation>(),
             new java.util.HashMap<String, Victim.Person>(),

@@ -12,13 +12,19 @@ public class Resource {
     private boolean isLow;
     private boolean isOut;
 
-    public Resource(ResourceType type, String description, double quantity, Unit unit, boolean isLow, boolean isOut) {
+    public Resource(ResourceType type, String description, double quantity, Unit unit, boolean isLow) {
         this.type = type;
         this.description = description;
-        setQuantity(quantity);
         this.unit = unit;
         this.isLow = isLow;
-        this.isOut = isOut;
+        setQuantity(quantity);
+    }
+    public Resource(ResourceType type, String description, double quantity, Unit unit) {
+        this.type = type;
+        this.description = description;
+        this.unit = unit;
+        this.isLow = false;
+        setQuantity(quantity);
     }
     public void setQuantity(double newQuantity) {
         if(newQuantity >= 0) {
