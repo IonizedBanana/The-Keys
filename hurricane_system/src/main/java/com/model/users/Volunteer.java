@@ -175,6 +175,9 @@ public class Volunteer extends User {
      */
     public void submitCredential(Credential credential) {
         if (credential == null) return;
+        if (credential.getExpirationDate() == null) return;
+        if (credential.getType() == null) return;
+        if (credential.getIssuer() == null) return;
         this.credentials.add(credential);
     }
 
