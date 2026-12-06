@@ -21,7 +21,6 @@ import javafx.scene.layout.VBox;
 
 
 public class AdminHurricaneController {
-    /** Injected from the fx:include with fx:id="nav" in dipsatcher-home.fxml. */
     @FXML
     private NavController navController;
 

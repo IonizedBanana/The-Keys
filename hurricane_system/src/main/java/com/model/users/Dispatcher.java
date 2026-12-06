@@ -13,7 +13,7 @@ import java.util.UUID;
  */
 public class Dispatcher extends User {
     private String phoneNumber;
-
+    private Request nowViewing;
     /**
      * Creates a dispatcher.
      * @param firstName The user's first name.
@@ -154,5 +154,14 @@ public class Dispatcher extends User {
      */
     public String toString() {
         return (this.firstName + " " + this.lastName + " " + this.username);
+    }
+
+    public void setNowViewing(Request request) {
+        if (request == null) return;
+        this.nowViewing = request;
+    }
+
+    public Request getNowViewing() {
+        return this.nowViewing;
     }
 }

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<!-- Placeholder home for admins until their real screens are built -->
+
+<BorderPane xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.controllers.DispatcherViewRequestController">
+   <top>
+      <fx:include fx:id="nav" source="nav.fxml" />
+   </top>
+   <center>
+      <ScrollPane fitToWidth="true">
+         <content>
+            <VBox prefHeight="200.0" prefWidth="100.0">
+               <children>
+                  <HBox prefHeight="34.0" prefWidth="632.0">
+                     <children>
+                        <Label fx:id="requestLabel" text="Insert Request Description">
+                           <font>
+                              <Font size="20.0" />
+                           </font>
+                        </Label>
+                     </children>
+                  </HBox>
+                  <Region prefHeight="114.0" prefWidth="632.0" />
+                  <HBox prefHeight="38.0" prefWidth="632.0">
+                     <children>
+                        <Button fx:id="assignButton" mnemonicParsing="false" onAction="#assign" prefHeight="26.0" prefWidth="229.0" text="Assign Volunteer" />
+                        <Button fx:id="endButton" mnemonicParsing="false" onAction="#markComplete" prefHeight="26.0" prefWidth="194.0" text="Mark Complete" />
+                        <Button fx:id="requestInfoButton" mnemonicParsing="false" onAction="#requestMoreInfo" prefHeight="26.0" prefWidth="254.0" text="Request More Info" />
+                     </children>
+                  </HBox>
+                  <Region prefHeight="42.0" prefWidth="632.0" />
+                  <VBox fx:id="infoBox" prefHeight="200.0" prefWidth="100.0" />
+               </children>
+            </VBox>
+         </content>
+      </ScrollPane>
+   </center>
+</BorderPane>
