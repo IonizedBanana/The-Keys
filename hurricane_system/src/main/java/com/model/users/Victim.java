@@ -254,7 +254,7 @@ public class Victim extends User {
      * @param partySize The party size.
      */
     public void notifyShelter(Shelter shelter, int partySize) {
-        shelter.notify(partySize);
+        shelter.notify(new Party(this));
     }
 
     /**
@@ -328,6 +328,55 @@ public class Victim extends User {
         return true;
     }
 
+    public class Party {
+        private String name;
+        private int people;
+        private int pets;
+        private ArrayList<Person> party;
+        
+        public Party(Victim victim) {
+            this.party = victim.getFullParty();
+            this.name = "";
+            if (party.size() <= 2) {
+                for (int i = 0; i < party.size(); i++) {
+                    this.name += party.get(i).getName();
+                    if (i != party.size() - 1) {
+                        this.name += " and ";
+                    }
+                }
+            } else {
+                this.name = victim.lastName + " Family";
+            }
+            this.people = victim.getPartySize();
+            this.pets = party.size() - people;
+        }
+        public Party(String name, int people, int pets, ArrayList<Person> party) {
+            this.name = name;
+            this.people = people;
+            this.pets = pets;
+            this.party = party;
+        }
+        
+        public int getSize() {
+            return this.people;
+        }
+        
+        public int getPets() {
+            return this.pets;
+        }
+        
+        public String getName() {
+            return this.name;
+        }
+
+        public ArrayList<Person> getList() {
+            return this.party;
+        }
+        
+        public boolean equals(Party party) {
+            return this.name.equals(party.getName()) && this.people == party.getSize() && this.pets == party.getPets();
+    }
+    }
     /**
      * A member of a victim's party that does not have an account.
      * @author jah73cse

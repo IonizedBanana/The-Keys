@@ -1,6 +1,7 @@
 package com.model;
 
 import java.util.HashMap;
+import java.util.Map;
 import java.util.ArrayList;
 import java.util.UUID;
 import com.model.location.*;
@@ -27,13 +28,13 @@ public class Shelter {
   private Address address;
   private int totalCapacity;
   private int usedCapacity;
-  private int expectedArrivals;
+  private HashMap<String, Victim.Party> expectedArrivals;
   private ArrayList<Resource> resources;
   private ArrayList<Accomodation> accomodations;
   private HashMap<String, Victim.Person> registeredPeople;
   private HashMap<String, Victim.Person> registeredPets;
 
-  public Shelter(UUID id, String name, Address address, int totalCapacity, int usedCapacity, int expectedArrivals,
+  public Shelter(UUID id, String name, Address address, int totalCapacity, int usedCapacity, HashMap<String, Victim.Party> expectedArrivals,
       ArrayList<Resource> resources, ArrayList<Accomodation> accomodations,
       HashMap<String, Victim.Person> registeredPeople, HashMap<String, Victim.Person> registeredPets) {
     this.id = id;
@@ -80,7 +81,7 @@ public class Shelter {
     return usedCapacity;
   }
 
-  public int getExpectedArrivals() {
+  public HashMap<String, Victim.Party> getExpectedArrivals() {
     return expectedArrivals;
   }
 
@@ -116,6 +117,10 @@ public class Shelter {
   }
 
   public int availableSpace() {
+    int expectedArrivals = 0;
+    for (Map.Entry<String, Victim.Party> set : this.expectedArrivals.entrySet()) {
+      expectedArrivals += set.getValue().getSize();
+    }
     return (totalCapacity - (usedCapacity + expectedArrivals));
   }
 
@@ -123,30 +128,32 @@ public class Shelter {
     return (resources.size() < 1);
   }
 
-  public void notify(int partySize) {
-    expectedArrivals += partySize;
+  public void notify(Victim.Party party) {
+    expectedArrivals.put(party.getName(), party);
   }
 
-  public void registerArrival(int partySize, ArrayList<Victim.Person> party) {
-    usedCapacity += partySize;
-    for (Victim.Person p : party) {
+  public void registerArrival(Victim.Party party) {
+    usedCapacity += party.getSize();
+    for (Victim.Person p : party.getList()) {
       if (p.isPet()) {
         registeredPets.put(p.getName(), p);
       } else {
         registeredPeople.put(p.getName(), p);
       }
     }
+    expectedArrivals.remove(party.getName(), party);
   }
 
-  public void unregisterArrival(int partySize, ArrayList<Victim.Person> party) {
-    usedCapacity -= partySize;
-    for (Victim.Person p : party) {
+  public void unregisterArrival(Victim.Party party) {
+    usedCapacity -= party.getSize();
+    for (Victim.Person p : party.getList()) {
       if (p.isPet()) {
         registeredPets.remove(p.getName());
       } else {
         registeredPeople.remove(p.getName());
       }
     }
+    expectedArrivals.remove(party.getName(), party);
   }
 
   public String toString() {
