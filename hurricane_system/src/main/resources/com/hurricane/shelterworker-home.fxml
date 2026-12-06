@@ -117,6 +117,11 @@
                                     <Label styleClass="h3" text="Resources" />
                                     <Region HBox.hgrow="ALWAYS" />
                                     <Label styleClass="caption" text="Edit a number and press Update" />
+                                    <Button fx:id="receiveButton" onAction="#handleReceive" styleClass="secondary, small" text="Receive Resource">
+                                       <HBox.margin>
+                                          <Insets left="12.0" />
+                                       </HBox.margin>
+                                    </Button>
                                  </children>
                               </HBox>
 
