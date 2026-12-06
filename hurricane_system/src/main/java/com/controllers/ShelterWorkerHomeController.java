@@ -4,19 +4,31 @@ import java.io.IOException;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Map;
+import java.util.Optional;
 
 import com.hurricane.App;
 import com.model.HurricaneApplication;
 import com.model.Resource;
+import com.model.ResourceType;
 import com.model.Shelter;
+import com.model.Unit;
 import com.model.users.User;
 import com.model.users.Victim;
 
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Insets;
 import javafx.scene.Node;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
@@ -75,6 +87,9 @@ public class ShelterWorkerHomeController {
 
   @FXML
   private VBox resourceList;
+
+  @FXML
+  private Button receiveButton;
 
   @FXML
   private HBox resourceWarning;
@@ -144,6 +159,121 @@ public class ShelterWorkerHomeController {
       resourceList.getChildren().add(row);
     } catch (IOException e) {
       e.printStackTrace();
+    }
+  }
+
+  /** Opens the dialog for receiving a new resource, then adds it to the shelter. */
+  @FXML
+  private void handleReceive() {
+    if (shelter == null) {
+      return;
+    }
+    Optional<Resource> received = new ReceiveResourceDialog().showAndWait();
+    if (received.isEmpty()) {
+      return;
+    }
+    // adds to the matching resource (same type and unit) if there is one, otherwise adds a new one
+    shelter.recieveResource(received.get());
+    HurricaneApplication.getInstance().saveData();
+    rebuildResources();
+  }
+
+  /** Redraws every resource row and refreshes the banner and stock card. */
+  private void rebuildResources() {
+    resourceList.getChildren().clear();
+    for (Resource resource : shelter.getResources()) {
+      addResourceRow(resource);
+    }
+    updateResourceWarning();
+    updateStockStatus();
+  }
+
+  /**
+   * Dialog for entering a received resource: type, description, quantity and unit.
+   * Returns the new Resource, or nothing if cancelled. The Receive button stays
+   * disabled until the quantity is a number above 0.
+   */
+  private class ReceiveResourceDialog extends Dialog<Resource> {
+
+    ReceiveResourceDialog() {
+      ComboBox<ResourceType> typeBox = new ComboBox<ResourceType>();
+      typeBox.getItems().addAll(ResourceType.values());
+      typeBox.getSelectionModel().selectFirst();
+      typeBox.setMaxWidth(Double.MAX_VALUE);
+
+      TextField descriptionField = new TextField();
+      descriptionField.setPromptText("e.g. Jugs of water");
+
+      TextField quantityField = new TextField();
+      quantityField.setPromptText("0");
+
+      ComboBox<Unit> unitBox = new ComboBox<Unit>();
+      unitBox.getItems().addAll(Unit.values());
+      unitBox.getSelectionModel().selectFirst();
+      unitBox.setMaxWidth(Double.MAX_VALUE);
+
+      GridPane form = new GridPane();
+      form.setHgap(12);
+      form.setVgap(12);
+      form.setPadding(new Insets(24));
+      form.setPrefWidth(380);
+      form.addRow(0, fieldLabel("Type"), typeBox);
+      form.addRow(1, fieldLabel("Description"), descriptionField);
+      form.addRow(2, fieldLabel("Quantity"), quantityField);
+      form.addRow(3, fieldLabel("Unit"), unitBox);
+      GridPane.setHgrow(typeBox, javafx.scene.layout.Priority.ALWAYS);
+      GridPane.setHgrow(descriptionField, javafx.scene.layout.Priority.ALWAYS);
+      GridPane.setHgrow(quantityField, javafx.scene.layout.Priority.ALWAYS);
+      GridPane.setHgrow(unitBox, javafx.scene.layout.Priority.ALWAYS);
+
+      ButtonType receive = new ButtonType("Receive", ButtonBar.ButtonData.OK_DONE);
+      ButtonType cancel = new ButtonType("Cancel", ButtonBar.ButtonData.CANCEL_CLOSE);
+
+      setTitle("Receive Resource");
+      if (receiveButton.getScene() != null) {
+        initOwner(receiveButton.getScene().getWindow());
+      }
+      DialogPane pane = getDialogPane();
+      // dialogs open in their own window, so they don't get the scene's stylesheet
+      pane.getStylesheets().add(App.class.getResource("styles.css").toExternalForm());
+      pane.setContent(form);
+      pane.getButtonTypes().addAll(cancel, receive);
+      pane.lookupButton(cancel).getStyleClass().add("secondary");
+
+      Node receiveNode = pane.lookupButton(receive);
+      receiveNode.setDisable(true);
+      quantityField.textProperty().addListener((obs, was, now) -> {
+        boolean valid = parseQuantity(now) > 0;
+        receiveNode.setDisable(!valid);
+        if (valid || now.isBlank()) {
+          quantityField.getStyleClass().remove("invalid");
+        } else if (!quantityField.getStyleClass().contains("invalid")) {
+          quantityField.getStyleClass().add("invalid");
+        }
+      });
+
+      setResultConverter(button -> {
+        if (button != receive) {
+          return null;
+        }
+        return new Resource(typeBox.getValue(), descriptionField.getText().trim(),
+            parseQuantity(quantityField.getText()), unitBox.getValue());
+      });
+    }
+
+    private Label fieldLabel(String text) {
+      Label label = new Label(text);
+      label.getStyleClass().add("field-label");
+      return label;
+    }
+
+    /** The number in the text, or -1 if it isn't one. */
+    private double parseQuantity(String text) {
+      try {
+        return Double.parseDouble(text.trim());
+      } catch (NumberFormatException e) {
+        return -1;
+      }
     }
   }
 
@@ -225,6 +355,7 @@ public class ShelterWorkerHomeController {
     HurricaneApplication.getInstance().saveData();
     partyList.getChildren().remove(row);
     updateCount();
+    fillShelterInfo();
   }
 
   private void updateCount() {
