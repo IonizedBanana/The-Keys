@@ -33,8 +33,11 @@ public class AdminHomeController {
     @FXML 
     private Button hurricaneButton;
 
-        @FXML 
+    @FXML 
     private Button alertButton;
+
+    @FXML 
+    private Button verificationButton;
 
     @FXML
     private void initialize() {
@@ -97,8 +100,13 @@ public class AdminHomeController {
         App.setRoot("admin-hurricanes");
     }
 
-        @FXML
+    @FXML
     private void switchToSendAlert() throws IOException {
         App.setRoot("admin-send-alert");
+    }
+
+    @FXML
+    private void switchToVerification() throws IOException {
+        App.setRoot("admin-verification");
     }
 }

@@ -7,6 +7,7 @@ import java.util.HashMap;
 import com.hurricane.App;
 import com.model.Hurricane;
 import com.model.HurricaneList;
+import com.model.HurricaneStatus;
 
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
@@ -67,14 +68,27 @@ public class AdminHurricaneController {
 
             String where = hurricane.getCurrentAddress() == null ? "" : "Currently in: " +hurricane.getCurrentAddress().getCity() + ", " + hurricane.getCurrentAddress().getState();
             Label whereLabel = new Label(where);
+
+            String done = (hurricane.getStatus() == HurricaneStatus.OVER) ? "Over" : ((hurricane.getStatus() == HurricaneStatus.IN_PROGRESS) ? "In Progress" : "Incoming");
+            Label doneLabel = new Label(done);
             
-            VBox text = new VBox(2, name, severity, whereLabel);
+            VBox text = new VBox(2, name, severity, whereLabel, doneLabel);
             HBox.setHgrow(text, Priority.ALWAYS);
             
             Region spacer = new Region();
             HBox.setHgrow(spacer, Priority.SOMETIMES);
             
-            HBox row = new HBox(12, text, spacer);
+            Button button1 = new Button((hurricane.getStatus() == HurricaneStatus.OVER) ? "Finished" : "Mark Finished");
+            HBox.setHgrow(button1, Priority.ALWAYS);
+            button1.setOnAction(event -> {
+                hurricane.endHurricane();
+                try {
+                    App.setRoot("admin-hurricanes");
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            });
+            HBox row = new HBox(12, text, spacer, button1);
             row.getStyleClass().add("divided-row");
             row.setAlignment(Pos.CENTER_LEFT);
             return row;
@@ -85,4 +99,10 @@ public class AdminHurricaneController {
         private void addHurricane() throws IOException {
            App.setRoot("admin-add-hurricane");
         }
+
+        @FXML
+        private void markFinished() {
+
+        }
+
 }
