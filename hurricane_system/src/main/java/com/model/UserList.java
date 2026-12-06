@@ -27,7 +27,7 @@ public class UserList {
     if (users.containsKey(user.getUsername())) {
       return;
     }
-    users.put(user.getUsername(), user);
+    users.put(user.getUsername().toLowerCase(), user);
   }
 
   public boolean save() {
@@ -43,7 +43,7 @@ public class UserList {
   }
 
   public boolean usernameTaken(String username) {
-    return users.containsKey(username);
+    return users.containsKey(username.toLowerCase());
   }
 
   public void convert(User user) {
