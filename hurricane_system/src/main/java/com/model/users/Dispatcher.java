@@ -108,6 +108,8 @@ public class Dispatcher extends User {
         Alert notification = new Alert(temp, "Dispatcher has assigned "+volunteer.getUsername()+" to the following request \n"+request, this.username, Date.from(Instant.now()));
         volunteer.receiveAlert(notification);
 
+        if (request.getRequesteeUser() == null) return;
+
         //Make an arrayList with the victim's address.
         temp = new ArrayList<Address>();
         temp.add(request.getRequesteeUser().getAddress());
