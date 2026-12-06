@@ -1,13 +1,18 @@
 package com.controllers;
 
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.UUID;
 
+import com.hurricane.App;
+import com.model.HurricaneApplication;
 import com.model.Request;
 import com.model.RequestList;
 import com.model.ResponseStatus;
+import com.model.users.Admin;
+import com.model.users.Dispatcher;
 
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
@@ -45,7 +50,7 @@ public class DispatcherBoardController {
         }
 
         //
-            private static void fill(VBox list, ArrayList<Request> requests, String emptyText) {
+        private static void fill(VBox list, ArrayList<Request> requests, String emptyText) {
         if (requests.isEmpty()) {
             Label none = new Label(emptyText);
             none.getStyleClass().add("text-secondary");
@@ -53,6 +58,7 @@ public class DispatcherBoardController {
             return;
         }
         for (Request request : requests) {
+            if (request.getStatus() == ResponseStatus.COMPLETE) continue;
             list.getChildren().add(requestRow(request));
         }
     }
@@ -76,7 +82,18 @@ public class DispatcherBoardController {
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.SOMETIMES);
 
-        HBox row = new HBox(12, text, spacer, statusTag(request.getStatus()));
+        Button button1 = new Button("View");
+        HBox.setHgrow(button1, Priority.ALWAYS);
+        button1.setOnAction(event -> {
+            ((Dispatcher) HurricaneApplication.getInstance().getCurrentUser()).setNowViewing(request);
+            try {
+                App.setRoot("dispatcher-view-request");
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        });
+
+        HBox row = new HBox(12, text, spacer, statusTag(request.getStatus()), button1);
         row.getStyleClass().add("divided-row");
         row.setAlignment(Pos.CENTER_LEFT);
         return row;

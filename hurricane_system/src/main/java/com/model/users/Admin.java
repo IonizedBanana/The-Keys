@@ -125,6 +125,8 @@ public class Admin extends User {
      * @param alert The alert to be sent.
      */
     public void sendAlert(Alert alert) {
+        if(alert.getIssuedBy() == null)
+            return;
         HashMap<String, User> list = UserList.getInstance().getUserList();
         //send to all users
         for (String key : list.keySet()) {

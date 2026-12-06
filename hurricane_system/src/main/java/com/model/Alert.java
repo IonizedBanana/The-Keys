@@ -61,7 +61,7 @@ public class Alert {
      * @param description The new description as a String.
      */
     public void setDescription(String description) {
-        if(description == null)
+        if(description == null || description.isBlank())
             return;
         this.description = description;
     }
@@ -79,6 +79,8 @@ public class Alert {
      * @param issuedBy The alert's issuer.
      */
     public void setIssuedBy(String issuedBy) {
+        if(description == null || description.isBlank())
+            return;
         this.issuedBy = issuedBy;
     }
 

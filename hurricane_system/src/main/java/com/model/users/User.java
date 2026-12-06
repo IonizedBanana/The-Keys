@@ -64,6 +64,7 @@ public abstract class User {
         this.setEmailAddress(emailAddress);
         this.setPassword(password);
         this.setAddress(address);
+        this.setReceivedAlerts(new ArrayList<Alert>());
     }
 
     /**

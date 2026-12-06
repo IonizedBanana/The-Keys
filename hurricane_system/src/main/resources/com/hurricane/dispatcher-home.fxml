@@ -11,7 +11,7 @@
 
 <!-- Placeholder home for dispatchers until their real screens are built -->
 
-<BorderPane xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.controllers.DispatcherHomeController">
+<BorderPane xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.controllers.DispatcherHomeController">
    <top>
       <fx:include fx:id="nav" source="nav.fxml" />
    </top>
@@ -61,7 +61,7 @@
                                        <children>
                                           <Label styleClass="h3" text="Assign Volunteers" />
                                           <Region HBox.hgrow="ALWAYS" />
-                                          <Label styleClass="tag, tag-neutral" text="COMING SOON" />
+                                          <Button fx:id="boardButton1" mnemonicParsing="false" onAction="#switchToBoard" text="Go" />
                                        </children>
                                     </HBox>
                                     <Label styleClass="text-secondary" text="Match a request to a nearby volunteer on shift with the right expertise." wrapText="true" />
@@ -73,7 +73,7 @@
                                        <children>
                                           <Label styleClass="h3" text="Request More Info" />
                                           <Region HBox.hgrow="ALWAYS" />
-                                          <Label styleClass="tag, tag-neutral" text="COMING SOON" />
+                                          <Button fx:id="boardButton2" mnemonicParsing="false" onAction="#switchToBoard" text="Go" />
                                        </children>
                                     </HBox>
                                     <Label styleClass="text-secondary" text="Ask the requester for details before sending help, and close out finished requests." wrapText="true" />

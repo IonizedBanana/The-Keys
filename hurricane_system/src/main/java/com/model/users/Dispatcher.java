@@ -13,7 +13,7 @@ import java.util.UUID;
  */
 public class Dispatcher extends User {
     private String phoneNumber;
-
+    private Request nowViewing;
     /**
      * Creates a dispatcher.
      * @param firstName The user's first name.
@@ -93,6 +93,9 @@ public class Dispatcher extends User {
             return;
         //Set the volunteer as not availible so it can't be assigned to somewhere else.
         volunteer.setAvailible(false);
+
+        volunteer.setAssignedRequest(request);
+
         //Mark the request as in progress
         request.updateStatus(ResponseStatus.IN_PROGRESS);
 
@@ -154,5 +157,14 @@ public class Dispatcher extends User {
      */
     public String toString() {
         return (this.firstName + " " + this.lastName + " " + this.username);
+    }
+
+    public void setNowViewing(Request request) {
+        if (request == null) return;
+        this.nowViewing = request;
+    }
+
+    public Request getNowViewing() {
+        return this.nowViewing;
     }
 }
