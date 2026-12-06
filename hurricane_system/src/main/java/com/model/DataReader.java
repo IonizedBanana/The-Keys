@@ -60,7 +60,8 @@ public class DataReader extends DataConstants {
     Address address = getAddress((JSONObject) shelterObject.get(SHELTER_ADDRESS));
     int totalCapacity = ((Long) shelterObject.get(SHELTER_TOTAL_CAPACITY)).intValue();
     int usedCapacity = ((Long) shelterObject.get(SHELTER_USED_CAPACITY)).intValue();
-    int expectedArrivals = ((Long) shelterObject.get(SHELTER_EXPECTED_ARRIVALS)).intValue();
+    HashMap<String, Victim.Party> expectedArrivals = getPartyMap(
+        (JSONArray) shelterObject.get(SHELTER_EXPECTED_ARRIVALS));
     ArrayList<Resource> resources = getResourceList((JSONArray) shelterObject.get(SHELTER_RESOURCES));
     ArrayList<Accomodation> accomodations = getAccomodationList((JSONArray) shelterObject.get(SHELTER_ACCOMODATIONS));
     HashMap<String, Victim.Person> registeredPeople = getPeopleMap(
@@ -69,6 +70,25 @@ public class DataReader extends DataConstants {
         (JSONArray) shelterObject.get(SHELTER_REGISTERED_PETS));
     return new Shelter(id, name, address, totalCapacity, usedCapacity, expectedArrivals, resources, accomodations,
         registeredPeople, registeredPets);
+  }
+
+  private static HashMap<String, Victim.Party> getPartyMap(JSONArray arr) {
+    HashMap<String, Victim.Party> expectedArrivals = new HashMap<String, Victim.Party>();
+    for (int i = 0; i < arr.size(); i++) {
+      JSONObject o = (JSONObject)arr.get(i);
+      Victim.Party party = getParty(o);
+      expectedArrivals.put(party.getName(), party);
+    }
+    return expectedArrivals;
+  }
+
+  private static Victim.Party getParty(JSONObject o) {
+    String name = (String)o.get(PERSON_NAME);
+    int people = ((Long)o.get(PARTY_PEOPLE)).intValue();
+    int pets = ((Long)o.get(PARTY_PETS)).intValue();
+    ArrayList<Victim.Person> party = getParty((JSONArray)o.get(VICTIM_PARTY));
+    Victim victim = new Victim();
+    return victim.new Party(name, people, pets, party);
   }
 
   private static HashMap<String, Victim.Person> getPeopleMap(JSONArray arr) {
@@ -147,7 +167,8 @@ public class DataReader extends DataConstants {
     String description = (String) resourceObject.get(REQUEST_DESCRIPTION);
     double quantity = ((Number) resourceObject.get(RESOURCE_QUANTITY)).doubleValue();
     Unit unit = getUnit((String) resourceObject.get(RESOURCE_UNIT));
-    Resource resource = new Resource(type, description, quantity, unit);
+    boolean isLow = (Boolean)resourceObject.get(RESOURCE_IS_LOW);
+    Resource resource = new Resource(type, description, quantity, unit, isLow);
     return resource;
   }
 

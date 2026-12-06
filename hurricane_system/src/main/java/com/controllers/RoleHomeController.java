@@ -64,14 +64,6 @@ public class RoleHomeController {
                 addStat("Need more info", String.valueOf(countRequests(ResponseStatus.MORE_INFO_NEEDED)));
             }
             case SHELTER_WORKER -> {
-                Shelter shelter = app.getMyShelter();
-                if (shelter == null) {
-                    addStat("Your shelter", "Not found");
-                } else {
-                    addStat("Your shelter", shelter.getName());
-                    addStat("Occupancy", shelter.getUsedCapacity() + " / " + shelter.getTotalCapacity());
-                    addStat("Expected arrivals", String.valueOf(shelter.getExpectedArrivals()));
-                }
             }
             case ADMIN -> {
                 addStat("Active storm", stormText);

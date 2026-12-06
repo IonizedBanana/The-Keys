@@ -102,12 +102,34 @@ public class DataWriter extends DataConstants {
     shelterJSON.put(SHELTER_ADDRESS, getAddressJSON(shelter.getAddress()));
     shelterJSON.put(SHELTER_TOTAL_CAPACITY, shelter.getTotalCapacity());
     shelterJSON.put(SHELTER_USED_CAPACITY, shelter.getUsedCapacity());
-    shelterJSON.put(SHELTER_EXPECTED_ARRIVALS, shelter.getExpectedArrivals());
+    shelterJSON.put(SHELTER_EXPECTED_ARRIVALS, getExpectedArrivalsList(shelter.getExpectedArrivals()));
     shelterJSON.put(SHELTER_RESOURCES, getResourceListJSON(shelter.getResources()));
     shelterJSON.put(SHELTER_ACCOMODATIONS, getAccomodationListJSON(shelter.getAccomodations()));
     shelterJSON.put(SHELTER_REGISTERED_PEOPLE, getPeopleList(shelter.getRegisteredPeople()));
     shelterJSON.put(SHELTER_REGISTERED_PETS, getPeopleList(shelter.getRegisteredPets()));
     return shelterJSON;
+  }
+
+  @SuppressWarnings("unchecked")
+  private static JSONArray getExpectedArrivalsList(HashMap<String, Victim.Party> expectedArrivals) {
+    JSONArray arr = new JSONArray();
+    if (expectedArrivals == null) {
+      return arr;
+    }
+    for (Map.Entry<String, Victim.Party> set : expectedArrivals.entrySet()) {
+      arr.add(getPartyJSON(set.getValue()));
+    }
+    return arr;
+  }
+
+  @SuppressWarnings("unchecked")
+  private static JSONObject getPartyJSON(Victim.Party party) {
+    JSONObject o = new JSONObject();
+    o.put(PERSON_NAME, party.getName());
+    o.put(PARTY_PEOPLE, party.getSize());
+    o.put(PARTY_PETS, party.getPets());
+    o.put(VICTIM_PARTY, getPartyJSON(party.getList()));
+    return o;
   }
 
   @SuppressWarnings("unchecked")
@@ -142,6 +164,7 @@ public class DataWriter extends DataConstants {
     resourceObject.put(RESOURCE_QUANTITY, resource.getQuantity());
     resourceObject.put(RESOURCE_DESCRIPTION, resource.getDescription());
     resourceObject.put(RESOURCE_UNIT, resource.getUnit().toString());
+    resourceObject.put(RESOURCE_IS_LOW, resource.getIsLow());
     return resourceObject;
   }
 

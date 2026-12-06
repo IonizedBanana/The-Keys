@@ -71,7 +71,7 @@
                            </children>
                         </VBox>
 
-                        <VBox spacing="8.0" styleClass="card" prefWidth="400.0" minWidth="340.0">
+                        <VBox spacing="8.0" styleClass="card" prefWidth="500.0" minWidth="420.0">
                            <children>
                               <Label text="Nearby Shelters" styleClass="h3" />
                               <VBox fx:id="shelterList" />

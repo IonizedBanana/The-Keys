@@ -1,1 +1,1 @@
-[{"impactArea":[{"zip":null,"address":null,"city":"Charleston","state":"SC"}],"name":"Scarlett","id":"44444444-0000-0000-0000-000000000001","category":4,"currentLocation":{"zip":null,"address":null,"city":"Charleston","state":"SC"},"predictedPath":[{"zip":null,"address":null,"city":"Summerville","state":"SC"}],"status":"IN_PROGRESS"}]
+[{"impactArea":[],"name":"Scarlett","id":"892d745d-383b-4860-8b46-ddaa51dd6bea","category":4,"currentLocation":{"zip":null,"address":null,"city":"Charleston","state":"SC"},"predictedPath":[],"status":"INCOMING"}]

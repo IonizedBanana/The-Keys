@@ -682,7 +682,8 @@ public class HurricaneApplication {
         if (shelter.availableSpace() < partySize) {
             return false;
         }
-        shelter.registerArrival(partySize, getParty(request));
+        Victim requestee = (Victim)request.getRequesteeUser();
+        shelter.registerArrival(requestee.new Party(requestee));
         return saveData();
     }
 

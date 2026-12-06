@@ -1,86 +1,143 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressBar?>
 <?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<!-- Placeholder home for shelter workers until their real screens are built -->
-<BorderPane xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.controllers.RoleHomeController">
+<!-- Shelter worker home. Values below are sample data until a controller fills them in. -->
+
+<BorderPane xmlns="http://javafx.com/javafx/21.0.3-internal" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.controllers.ShelterWorkerHomeController">
    <top>
       <fx:include fx:id="nav" source="nav.fxml" />
    </top>
    <center>
       <ScrollPane fitToWidth="true">
          <content>
-            <VBox spacing="24.0">
+            <VBox spacing="20.0">
                <padding>
                   <Insets bottom="40.0" left="48.0" right="48.0" top="32.0" />
                </padding>
                <children>
-                  <VBox spacing="6.0">
-                     <children>
-                        <HBox alignment="CENTER_LEFT" spacing="12.0">
-                           <children>
-                              <Label fx:id="greetingLabel" styleClass="h1" />
-                              <Label text="SHELTER WORKER" styleClass="tag, tag-info" />
-                           </children>
-                        </HBox>
-                        <Label text="Here&#x27;s how your shelter is doing." styleClass="text-secondary" />
-                     </children>
-                  </VBox>
 
-                  <!-- filled in by RoleHomeController -->
-                  <HBox fx:id="statsRow" spacing="12.0" />
-
-                  <VBox spacing="12.0">
+                  <!-- Header -->
+                  <HBox alignment="TOP_LEFT" spacing="12.0">
                      <children>
-                        <Label text="Your tools" styleClass="h2" />
-                        <HBox spacing="20.0">
+                        <VBox spacing="6.0" HBox.hgrow="ALWAYS">
                            <children>
-                              <VBox spacing="10.0" styleClass="card" HBox.hgrow="ALWAYS" prefWidth="0.0">
+                              <HBox alignment="CENTER_LEFT" spacing="12.0">
                                  <children>
-                                    <HBox alignment="CENTER_LEFT">
-                                       <children>
-                                          <Label text="My Shelter" styleClass="h3" />
-                                          <Region HBox.hgrow="ALWAYS" />
-                                          <Label text="COMING SOON" styleClass="tag, tag-neutral" />
-                                       </children>
-                                    </HBox>
-                                    <Label text="Track capacity, supplies on hand and the accommodations you offer." styleClass="text-secondary" wrapText="true" />
+                                    <Label fx:id="shelterName" styleClass="h1"/>
                                  </children>
-                              </VBox>
-                              <VBox spacing="10.0" styleClass="card" HBox.hgrow="ALWAYS" prefWidth="0.0">
+                              </HBox>
+                              <HBox alignment="CENTER_LEFT" spacing="8.0">
                                  <children>
-                                    <HBox alignment="CENTER_LEFT">
-                                       <children>
-                                          <Label text="Check In Arrivals" styleClass="h3" />
-                                          <Region HBox.hgrow="ALWAYS" />
-                                          <Label text="COMING SOON" styleClass="tag, tag-neutral" />
-                                       </children>
-                                    </HBox>
-                                    <Label text="Check families and their pets in as they arrive, and see who&#x27;s on the way." styleClass="text-secondary" wrapText="true" />
+                                    <Label fx:id="greetingLabel" styleClass="text-secondary" />
+                                    <Label fx:id="addressLabel" styleClass="text-secondary" text="You manage this shelter ·  "/>
                                  </children>
-                              </VBox>
-                              <VBox spacing="10.0" styleClass="card" HBox.hgrow="ALWAYS" prefWidth="0.0">
-                                 <children>
-                                    <HBox alignment="CENTER_LEFT">
-                                       <children>
-                                          <Label text="Transfer Resources" styleClass="h3" />
-                                          <Region HBox.hgrow="ALWAYS" />
-                                          <Label text="COMING SOON" styleClass="tag, tag-neutral" />
-                                       </children>
-                                    </HBox>
-                                    <Label text="Send supplies to shelters that are running low." styleClass="text-secondary" wrapText="true" />
-                                 </children>
-                              </VBox>
+                              </HBox>
                            </children>
-                        </HBox>
+                        </VBox>
+                        <Button styleClass="secondary" text="Transfer Resources" />
                      </children>
-                  </VBox>
+                  </HBox>
+
+                  <!-- Stat cards -->
+                  <HBox minHeight="120.0" spacing="14.0">
+                     <children>
+                        <VBox fx:id = "occupancyBox" spacing="10.0" style="-fx-border-width: 3 0 0 0;" styleClass="card" prefWidth="0.0" HBox.hgrow="ALWAYS">
+                           <children>
+                              <HBox alignment="CENTER_LEFT">
+                                 <children>
+                                    <Label styleClass="caption" text="Occupancy" />
+                                    <Region HBox.hgrow="ALWAYS" />
+                                    <Label fx:id="occupancyEmptySpaces" styleClass="caption, text-primary"/>
+                                 </children>
+                              </HBox>
+                              <Label fx:id="occupancyValueDisplay" styleClass="h2"/>
+                              <ProgressBar fx:id="occupancyBar" maxWidth="Infinity"/>
+                           </children>
+                        </VBox>
+                        <VBox fx:id="expectedArrivalsBox" spacing="10.0" style="-fx-border-width: 3 0 0 0;" styleClass="card" prefWidth="0.0" HBox.hgrow="ALWAYS">
+                           <children>
+                              <Label styleClass="caption" text="Expected arrivals" />
+                              <Label fx:id="expectedArrivalsValue" styleClass="h2"/>
+                           </children>
+                        </VBox>
+                        <VBox id = "petsBox" spacing="10.0" style="-fx-border-width: 3 0 0 0;" styleClass="card" prefWidth="0.0" HBox.hgrow="ALWAYS">
+                           <children>
+                              <Label styleClass="caption" text="Pets on site" />
+                              <Label fx:id = "petsLabel" styleClass="h2"/>
+                           </children>
+                        </VBox>
+                        <VBox fx:id="stockBox" spacing="10.0" style="-fx-border-width: 3 0 0 0;" styleClass="card" prefWidth="0.0" HBox.hgrow="ALWAYS">
+                           <children>
+                              <Label styleClass="caption" text="Stock status" />
+                              <Label fx:id="stockLabel" styleClass="h2" wrapText="true" />
+                           </children>
+                        </VBox>
+                     </children>
+                  </HBox>
+
+                  <!-- Lower panels -->
+                  <HBox alignment="TOP_LEFT" spacing="20.0">
+                     <children>
+
+                        <!-- Incoming parties -->
+                        <VBox spacing="4.0" styleClass="card" HBox.hgrow="ALWAYS">
+                           <children>
+                              <HBox alignment="CENTER_LEFT">
+                                 <children>
+                                    <Label styleClass="h3" text="Incoming parties" />
+                                    <Region HBox.hgrow="ALWAYS" />
+                                    <Label fx:id="partyCountLabel" styleClass="caption" />
+                                 </children>
+                              </HBox>
+
+                              <!-- one party-row.fxml is added per party by ShelterWorkerHomeController -->
+                              <ScrollPane fitToWidth="true" hbarPolicy="NEVER" prefHeight="360.0" style="-fx-background-color: transparent; -fx-background: transparent;">
+                                 <content>
+                                    <VBox fx:id="partyList" />
+                                 </content>
+                              </ScrollPane>
+                           </children>
+                        </VBox>
+
+                        <!-- Resources -->
+                        <VBox spacing="4.0" styleClass="card" HBox.hgrow="ALWAYS">
+                           <children>
+                              <HBox alignment="CENTER_LEFT">
+                                 <children>
+                                    <Label styleClass="h3" text="Resources" />
+                                    <Region HBox.hgrow="ALWAYS" />
+                                    <Label styleClass="caption" text="Edit a number and press Update" />
+                                    <Button fx:id="receiveButton" onAction="#handleReceive" styleClass="secondary, small" text="Receive Resource">
+                                       <HBox.margin>
+                                          <Insets left="12.0" />
+                                       </HBox.margin>
+                                    </Button>
+                                 </children>
+                              </HBox>
+
+                              <!-- one resource-row.fxml is added per resource by ShelterWorkerHomeController -->
+                              <VBox fx:id="resourceList" />
+
+                              <HBox fx:id="resourceWarning" alignment="CENTER_LEFT" managed="false" spacing="8.0" style="-fx-background-color: #3A1F26; -fx-border-color: transparent transparent transparent #EF4444; -fx-border-width: 0 0 0 3; -fx-padding: 10 12;" visible="false">
+                                 <children>
+                                    <Label styleClass="text-danger" text="⚠" />
+                                    <Label fx:id="resourceWarningLabel" wrapText="true" />
+                                 </children>
+                              </HBox>
+                           </children>
+                        </VBox>
+                     </children>
+                  </HBox>
                </children>
             </VBox>
          </content>

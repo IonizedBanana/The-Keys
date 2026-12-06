@@ -24,13 +24,16 @@ public class UserList {
   }
 
   public void addUser(User user) {
+    if (users.containsKey(user.getUsername())) {
+      return;
+    }
     users.put(user.getUsername(), user);
   }
 
   public boolean save() {
     return DataWriter.saveUsers(users);
   }
-  
+
   public HashMap<String, User> getUserList() {
     return this.users;
   }
@@ -41,5 +44,11 @@ public class UserList {
 
   public boolean usernameTaken(String username) {
     return users.containsKey(username);
+  }
+
+  public void convert(User user) {
+    if (user.getId().equals(users.get(user.getUsername()).getId())) {
+      users.replace(user.getUsername(), user);
+    }
   }
 }
