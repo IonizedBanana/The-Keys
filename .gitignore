@@ -34,3 +34,6 @@ target/
 # ignore testing data
 json/testing/
 /hurricane_system/test/resources/data/out/*
+
+# dont commit .env
+.env

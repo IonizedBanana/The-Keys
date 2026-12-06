@@ -10,13 +10,15 @@
     },
     "totalCapacity": 250,
     "usedCapacity": 249,
-    "expectedArrivals": 0,
+    "expectedArrivals": [],
     "resources": [
       {
         "type": "WATER",
         "description": "jugs of water",
         "quantity": 40,
-        "unit": "GALLONS"
+        "unit": "GALLONS",
+        "isLow": false,
+        "isOut": false
       }
     ],
     "accomodations": [
@@ -37,13 +39,15 @@
     },
     "totalCapacity": 200,
     "usedCapacity": 80,
-    "expectedArrivals": 0,
+    "expectedArrivals": [],
     "resources": [
       {
         "type": "WATER",
         "description": "jugs of water",
         "quantity": 40,
-        "unit": "GALLONS"
+        "unit": "GALLONS",
+        "isLow": false,
+        "isOut": false
       }
     ],
     "accomodations": [
@@ -63,13 +67,15 @@
     },
     "totalCapacity": 150,
     "usedCapacity": 60,
-    "expectedArrivals": 0,
+    "expectedArrivals": [],
     "resources": [
       {
         "type": "WATER",
         "description": "jugs of water",
         "quantity": 40,
-        "unit": "GALLONS"
+        "unit": "GALLONS",
+        "isLow": false,
+        "isOut": false
       }
     ],
     "accomodations": [
@@ -89,13 +95,15 @@
     },
     "totalCapacity": 400,
     "usedCapacity": 390,
-    "expectedArrivals": 0,
+    "expectedArrivals": [],
     "resources": [
       {
         "type": "WATER",
         "description": "jugs of water",
         "quantity": 40,
-        "unit": "GALLONS"
+        "unit": "GALLONS",
+        "isLow": false,
+        "isOut": false
       }
     ],
     "accomodations": [
@@ -116,13 +124,15 @@
     },
     "totalCapacity": 220,
     "usedCapacity": 100,
-    "expectedArrivals": 0,
+    "expectedArrivals": [],
     "resources": [
       {
         "type": "WATER",
         "description": "jugs of water",
         "quantity": 40,
-        "unit": "GALLONS"
+        "unit": "GALLONS",
+        "isLow": false,
+        "isOut": false
       }
     ],
     "accomodations": [
@@ -143,13 +153,15 @@
     },
     "totalCapacity": 500,
     "usedCapacity": 200,
-    "expectedArrivals": 0,
+    "expectedArrivals": [],
     "resources": [
       {
         "type": "WATER",
         "description": "jugs of water",
         "quantity": 40,
-        "unit": "GALLONS"
+        "unit": "GALLONS",
+        "isLow": false,
+        "isOut": false
       }
     ],
     "accomodations": [
@@ -170,13 +182,15 @@
     },
     "totalCapacity": 120,
     "usedCapacity": 30,
-    "expectedArrivals": 0,
+    "expectedArrivals": [],
     "resources": [
       {
         "type": "WATER",
         "description": "jugs of water",
         "quantity": 40,
-        "unit": "GALLONS"
+        "unit": "GALLONS",
+        "isLow": false,
+        "isOut": false
       }
     ],
     "accomodations": [],
@@ -194,13 +208,15 @@
     },
     "totalCapacity": 180,
     "usedCapacity": 40,
-    "expectedArrivals": 0,
+    "expectedArrivals": [],
     "resources": [
       {
         "type": "WATER",
         "description": "jugs of water",
         "quantity": 40,
-        "unit": "GALLONS"
+        "unit": "GALLONS",
+        "isLow": false,
+        "isOut": false
       }
     ],
     "accomodations": [
@@ -221,13 +237,15 @@
     },
     "totalCapacity": 260,
     "usedCapacity": 140,
-    "expectedArrivals": 0,
+    "expectedArrivals": [],
     "resources": [
       {
         "type": "WATER",
         "description": "jugs of water",
         "quantity": 40,
-        "unit": "GALLONS"
+        "unit": "GALLONS",
+        "isLow": false,
+        "isOut": false
       }
     ],
     "accomodations": [
@@ -247,13 +265,15 @@
     },
     "totalCapacity": 450,
     "usedCapacity": 300,
-    "expectedArrivals": 0,
+    "expectedArrivals": [],
     "resources": [
       {
         "type": "WATER",
         "description": "jugs of water",
         "quantity": 40,
-        "unit": "GALLONS"
+        "unit": "GALLONS",
+        "isLow": false,
+        "isOut": false
       }
     ],
     "accomodations": [

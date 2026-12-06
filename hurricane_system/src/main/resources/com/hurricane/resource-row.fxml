@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Template for one shelter resource. Loaded once per Resource by ShelterWorkerHomeController. -->
+
+<HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="divided-row" xmlns="http://javafx.com/javafx/21.0.3-internal" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.controllers.ResourceRowController">
+   <children>
+      <VBox spacing="2.0" HBox.hgrow="ALWAYS">
+         <children>
+            <Label fx:id="nameLabel" styleClass="h3" />
+            <Label fx:id="descriptionLabel" styleClass="caption" />
+         </children>
+      </VBox>
+      <TextField fx:id="quantityField" prefWidth="64.0" />
+      <Label fx:id="unitLabel" prefWidth="56.0" styleClass="caption" />
+      <CheckBox fx:id="lowCheckBox" onAction="#handleLowToggled" text="Low" />
+      <Label fx:id="statusLabel" prefWidth="84.0" />
+      <Button fx:id="updateButton" onAction="#handleUpdate" prefWidth="110.0" styleClass="secondary" text="Update" />
+   </children>
+</HBox>
