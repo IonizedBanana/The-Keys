@@ -99,7 +99,7 @@ public class NavController {
         }
         switch (user.getType()) {
             case VOLUNTEER:
-                return "volunteer-home";
+                return "openrequests";
             case DISPATCHER:
                 return "dispatcher-home";
             case SHELTER_WORKER:

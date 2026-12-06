@@ -7,7 +7,7 @@
 <BorderPane xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" 
 fx:controller="com.controllers.RequestPreviewController">
     <top>
-      <fx:include source="nav.fxml" />
+      <fx:include fx:id="nav" source="nav.fxml" />
     </top>
     <center>
         <VBox spacing="18.0" maxWidth="1060.0" BorderPane.alignment="TOP_CENTER">
@@ -16,22 +16,19 @@ fx:controller="com.controllers.RequestPreviewController">
             </padding>
             <HBox alignment="CENTER_LEFT" spacing="12">
                 <VBox HBox.hgrow="ALWAYS" spacing="6">
-                    <Label text="Open Requests Request Preview" styleClass="caption" />
+                    <Label fx:id="breadcrumbLabel" text="Open Requests > Request Preview" styleClass="caption" />
                     <HBox alignment="CENTER_LEFT" spacing="10">
                         <Label fx:id="titleLabel" text="Elderly couple needs a ride" styleClass="h1" />
-                        <Label text="WAITING" styleClass="text-warning" />
-                        <Label text="RECOMMENDED" styleClass="text-primary" />
+                        <Label text="WAITING" styleClass="tag, tag-warning" />
+                        <Label fx:id="recommendedBadge" text="RECOMMENDED" styleClass="tag, tag-info" />
                     </HBox>
-                    <Label fx:id="subttitleLabel" text="Travel * North Charleston, Dorchester Rd area * 4.0 mi from you" styleClass="text-muted" />
+                    <Label fx:id="subtitleLabel" text="Travel * North Charleston, Dorchester Rd area * 4.0 mi from you" styleClass="text-muted" />
                 </VBox>  
-                <Button text="Back" onAction="#handleBack" />
+                <Button text="Back" styleClass="secondary" onAction="#handleBack" />
                 <Button text="Accept Request" onAction="#handleAcceptRequest" />
             </HBox>
-            <HBox alignment="CENTER_LEFT" styleClass="card">
-                <padding>
-                    <Insets top="10" right="14" bottom="10" left="14" />
-                </padding>
-                <Label text="star Recommended for you: It is within 5 miles and needs Travel help, which matches your expertise." styleClass="text-primary" />
+            <HBox fx:id="recommendedBanner" alignment="CENTER_LEFT" styleClass="alert-banner, alert-info">
+                <Label fx:id="recommendedBannerText" text="star Recommended for you: It is within 5 miles and needs Travel help, which matches your expertise." styleClass="alert-title" />
             </HBox>
             <HBox spacing="20">
                 <VBox spacing="14" HBox.hgrow="ALWAYS" styleClass="card">
@@ -49,7 +46,7 @@ fx:controller="com.controllers.RequestPreviewController">
                         <Label text="Type of help" styleClass="text-muted" GridPane.rowIndex="1" GridPane.columnIndex="0" />
                         <Label fx:id="helpTypeLabel" text="Travel - ride to a shelter" GridPane.rowIndex="1" GridPane.columnIndex="1" />
                         <Label text="Party" styleClass="text-muted" GridPane.rowIndex="2" GridPane.columnIndex="0" />
-                        <Label fx:id="PartyLabel" text="2 people, no pets" GridPane.rowIndex="2" GridPane.columnIndex="1" />
+                        <Label fx:id="partyLabel" text="2 people, no pets" GridPane.rowIndex="2" GridPane.columnIndex="1" />
                         <Label text="General area" styleClass="text-muted" GridPane.rowIndex="3" GridPane.columnIndex="0" />
                         <Label fx:id="areaLabel" text="North Charleston, near Dorchester Road" GridPane.rowIndex="3" GridPane.columnIndex="1" />
                         <Label text="Situation" styleClass="text-muted" GridPane.rowIndex="4" GridPane.columnIndex="0" />
@@ -60,7 +57,7 @@ fx:controller="com.controllers.RequestPreviewController">
                     <padding>
                         <Insets top="10" right="14" bottom="10" left="14" />
                     </padding>
-                    <Label text="lock Unlocks when you accept" styleClass="h2" />
+                    <Label text="lock Unlocks when you accept" styleClass="h3" />
                     <GridPane hgap="16" vgap="10">
                         <Label text="Name" styleClass="text-muted" GridPane.rowIndex="0" GridPane.columnIndex="0" />
                         <Label text="************" styleClass="text-muted" GridPane.rowIndex="0" GridPane.columnIndex="1" />
