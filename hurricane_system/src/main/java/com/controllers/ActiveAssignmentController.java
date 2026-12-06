@@ -43,7 +43,7 @@ public class ActiveAssignmentController {
     @FXML
     public void initialize() {
         if(navController != null) {
-            navController.setActive(NavController.Page.REQUESTS);
+            navController.setActive(NavController.Page.ASSIGNMENT);
         }
         if (activeRequest == null) {
             User current = HurricaneApplication.getInstance().getCurrentUser();

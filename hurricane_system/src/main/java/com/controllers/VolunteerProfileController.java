@@ -1,7 +1,10 @@
 package com.controllers;
 
 import java.io.File;
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Date;
+
 import com.model.users.*;
 import com.model.*;
 
@@ -27,7 +30,6 @@ public class VolunteerProfileController {
     @FXML private NavController navController;
 
     private File selectedProofFile;
-    private static final ArrayList<String[]> savedCredentials = new ArrayList<>();
 
     @FXML
     public void initialize() {
@@ -63,9 +65,32 @@ public class VolunteerProfileController {
         }
         credentialTypeCombo.getItems().addAll("Medical license", "CPR / First Aid", "Driver's license", "EMT Certification");
         credentialTypeCombo.getSelectionModel().selectFirst();
+        
+        java.time.format.DateTimeFormatter mmYyyyFmt = java.time.format.DateTimeFormatter.ofPattern("MM/yyyy");
+        expirationField.setConverter(new javafx.util.StringConverter<LocalDate>() {
+            @Override
+            public String toString(LocalDate date) {
+                return date != null ? date.format(mmYyyyFmt) : "";
+            }
+            @Override
+            public LocalDate fromString(String text) {
+                if (text == null || text.trim().isEmpty()) return null;
+                return java.time.YearMonth.parse(text.trim(), mmYyyyFmt).atDay(1);
+            }
+        });
 
-        for (String[] cred : savedCredentials) {
-            addCredentialRow(cred[0], cred[1], cred[2], Boolean.parseBoolean(cred[3]));
+        Volunteer latestVolunteer = volunteer;
+        if (volunteer != null) {
+            User listUser = UserList.getInstance().getUser(volunteer.getUsername());
+            if (listUser instanceof Volunteer) {
+                latestVolunteer = (Volunteer) listUser;
+            }
+        }
+        if (latestVolunteer != null && latestVolunteer.getCredentials() != null) {
+            for (Credential cred : latestVolunteer.getCredentials()) {
+                String exp = cred.getExpirationDate() != null ? new java.text.SimpleDateFormat("MM/yyyy").format(cred.getExpirationDate()) : "";
+                addCredentialRow(cred.getType(), cred.getIssuer(), exp, false, cred.isVerified());
+            }
         }
     }
     @FXML
@@ -96,15 +121,35 @@ public class VolunteerProfileController {
         }
         String issuer = (issuedByField.getText() != null && !issuedByField.getText().trim().isEmpty()) ? issuedByField.getText().trim() : 
             "Verified Issuer";
-        String expiry = (expirationField.getValue() != null) ? expirationField.getValue().toString() : "";
-        if (type == null || issuer.isEmpty() || expiry.isEmpty()) return;
+        java.time.format.DateTimeFormatter mmYyyyFmt = java.time.format.DateTimeFormatter.ofPattern("MM/yyyy");
+        String expiryText = (expirationField.getEditor() != null && !expirationField.getEditor().getText().trim().isEmpty()) ? 
+        expirationField.getEditor().getText().trim() : (expirationField.getValue() != null ? expirationField.getValue().format(mmYyyyFmt) : "");
+        if (type == null || issuer.isEmpty() || expiryText.isEmpty()) return;
+        LocalDate localExp;
+        try {
+            localExp = java.time.YearMonth.parse(expiryText, mmYyyyFmt).atDay(1);
+        } catch (Exception e) {
+            expirationField.getEditor().setStyle("-fx-border-color: red;");
+            return;
+        }
+        expirationField.getEditor().setStyle("");
         boolean hasProof = (selectedProofFile != null);
-
-        savedCredentials.add(new String[]{ type, issuer, expiry, String.valueOf(hasProof) });
-        addCredentialRow(type, issuer, expiry, hasProof);
+        Date expDate = Date.from(localExp.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant());
+        Volunteer volunteer = getCurrentVolunteer();
+        if (volunteer != null) {
+            Credential newCred = new Credential(type, issuer, expDate, false);
+            volunteer.getCredentials().add(newCred);
+            User listUser = UserList.getInstance().getUser(volunteer.getUsername());
+            if (listUser instanceof Volunteer && listUser != volunteer) {
+                ((Volunteer) listUser).getCredentials().add(newCred);
+            }
+            UserList.getInstance().save();
+        }
+        addCredentialRow(type, issuer, localExp.format(mmYyyyFmt), hasProof, false);
 
         issuedByField.clear();  
         expirationField.setValue(null);
+        if (expirationField.getEditor() != null) expirationField.getEditor().clear();
         selectedProofFile = null;
         if (uploadProofButton != null) {
             uploadProofButton.setText("+ Upload proof");
@@ -119,7 +164,7 @@ public class VolunteerProfileController {
             uploadProofButton.setText("checkMark " + selectedProofFile.getName());
         }
     }
-    private void addCredentialRow(String type, String issuer, String expiry, boolean hasProof) {
+    private void addCredentialRow(String type, String issuer, String expiry, boolean hasProof, boolean isVerified) {
         HBox row = new HBox(12);
         row.getStyleClass().add("list-row");
         row.setAlignment(Pos.CENTER_LEFT);
@@ -132,8 +177,8 @@ public class VolunteerProfileController {
         Label sub = new Label(issuer + expText + proofText);
         sub.getStyleClass().add("text-muted");
         info.getChildren().addAll(title, sub);
-        Label statusBadge = new Label("PENDING REVIEW");
-        statusBadge.getStyleClass().add("tag, tag-warning");
+        Label statusBadge = new Label(isVerified ? "VERIFIED" : "PENDING REVIEW");
+        statusBadge.getStyleClass().add(isVerified ? "tag-success" : "tag-warning");
         row.getChildren().addAll(info, statusBadge);
         credentialsListVBox.getChildren().add(row);
     }

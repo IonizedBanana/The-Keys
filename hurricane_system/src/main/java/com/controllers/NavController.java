@@ -29,7 +29,7 @@ import javafx.scene.control.Label;
 public class NavController {
 
     /** The screens the nav bar can point at. */
-    public enum Page { HOME, SHELTERS, REQUESTS, NEW_REQUEST, ACCOUNT }
+    public enum Page { HOME, SHELTERS, REQUESTS, ASSIGNMENT, NEW_REQUEST, ACCOUNT }
 
     @FXML
     private Button homeLink;
@@ -39,6 +39,9 @@ public class NavController {
 
     @FXML
     private Button requestsLink;
+
+    @FXML
+    private Button assignmentLink;
 
     @FXML
     private Button newRequestButton;
@@ -66,6 +69,7 @@ public class NavController {
         } else {
             stormTag.setText(("Hurricane " + storm.getName() + " · Cat " + storm.getCategory()).toUpperCase());
         }
+        configureRoleLinks(null);
     }
 
     /**
@@ -79,14 +83,39 @@ public class NavController {
         setActive(homeLink, page == Page.HOME);
         setActive(sheltersLink, page == Page.SHELTERS);
         setActive(requestsLink, page == Page.REQUESTS);
+        setActive(assignmentLink, page == Page.ASSIGNMENT);
         setActive(accountLink, page == Page.ACCOUNT);
 
+        configureRoleLinks(page);
         // no point offering "New Request" while already making one, and only victims can make them
-        boolean isVictim = HurricaneApplication.getInstance().isType(UserType.VICTIM);
-        show(newRequestButton, isVictim && page != Page.NEW_REQUEST);
-        show(requestsLink, isVictim);
+        // boolean isVictim = HurricaneApplication.getInstance().isType(UserType.VICTIM);
+        // show(newRequestButton, isVictim && page != Page.NEW_REQUEST);
+        // show(requestsLink, isVictim);
     }
 
+    /** 
+     * Checks to see what type the user is then changes which navigation tabs 
+     * are shown to the user
+     * @param page the current screen
+     */
+    private void configureRoleLinks(Page page) {
+        boolean isVolunteer = HurricaneApplication.getInstance().isType(UserType.VOLUNTEER);
+        boolean isVictim = HurricaneApplication.getInstance().isType(UserType.VICTIM);
+
+        if(isVolunteer) {
+            show(homeLink, false);
+            show(requestsLink, true);
+            requestsLink.setText("Requests");
+            show(assignmentLink, true);
+            show(newRequestButton, false);
+        } else {
+            show(homeLink, true);
+            show(requestsLink, isVictim);
+            requestsLink.setText("My Requests");
+            show(assignmentLink, false);
+            show(newRequestButton, isVictim && page != Page.NEW_REQUEST);
+        }
+    }
     /**
      * Picks the screen a user lands on after signing in, which depends on their account type.
      *
@@ -142,7 +171,11 @@ public class NavController {
 
     @FXML
     private void goRequests() throws IOException {
-        App.setRoot("myrequests");
+        if (HurricaneApplication.getInstance().isType(UserType.VOLUNTEER)) {
+            App.setRoot("openrequests");
+        } else {
+            App.setRoot("myrequests");
+        }
     }
 
     /**
@@ -202,6 +235,11 @@ public class NavController {
         thread.start();
     }
 
+    @FXML 
+    private void goAssignment() throws IOException {
+        App.setRoot("activeassignment");
+    }
+
     @FXML
     private void goNewRequest() throws IOException {
         App.setRoot("newrequest");
@@ -209,7 +247,12 @@ public class NavController {
 
     @FXML
     private void goAccount() throws IOException {
-        App.setRoot("account");
+        if (HurricaneApplication.getInstance().isType(UserType.VOLUNTEER)) {
+            App.setRoot("volunteerprofile");
+        } else {
+            App.setRoot("account");
+        }
+        
     }
 
     /**

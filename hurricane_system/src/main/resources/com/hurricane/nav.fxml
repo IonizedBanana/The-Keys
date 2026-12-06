@@ -19,6 +19,7 @@
          <children>
             <Button fx:id="homeLink" text="Home" styleClass="nav-link" onAction="#goHome" />
             <Button fx:id="sheltersLink" text="Shelters" styleClass="nav-link" onAction="#goShelters" />
+            <Button fx:id="assignmentLink" text="My Assignment" styleClass="nav-link" onAction="#goAssignment" />
             <Button fx:id="requestsLink" text="My Requests" styleClass="nav-link" onAction="#goRequests" />
          </children>
       </HBox>
