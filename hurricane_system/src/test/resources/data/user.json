@@ -47,13 +47,15 @@
       },
       "totalCapacity": 220,
       "usedCapacity": 100,
-      "expectedArrivals": 0,
+      "expectedArrivals": [],
       "resources": [
         {
           "type": "WATER",
           "description": "jugs of water",
           "quantity": 40,
-          "unit": "GALLONS"
+          "unit": "GALLONS",
+          "isLow": false,
+          "isOut": false
         }
       ],
       "accomodations": [

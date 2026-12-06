@@ -9,22 +9,27 @@ public class Resource {
     private String description;
     private double quantity;
     private Unit unit;
+    private boolean isLow;
+    private boolean isOut;
 
-    public Resource(ResourceType type, String description, double quantity, Unit unit) {
+    public Resource(ResourceType type, String description, double quantity, Unit unit, boolean isLow, boolean isOut) {
         this.type = type;
         this.description = description;
-        if (quantity > 0) {
-            this.quantity = quantity;
-        } else {
-            return;
-        }
+        setQuantity(quantity);
         this.unit = unit;
+        this.isLow = isLow;
+        this.isOut = isOut;
     }
     public void setQuantity(double newQuantity) {
-        if(newQuantity > 0) {
+        if(newQuantity >= 0) {
             this.quantity = newQuantity;
         } else {
             return;
+        }
+        if (this.quantity == 0) {
+            this.isOut = true;
+        } else {
+            this.isOut = false;
         }
     }
     public void updateQuantity(double delta) {
@@ -32,6 +37,11 @@ public class Resource {
             this.quantity = 0;
         } else {
             this.quantity += delta;
+        }
+        if (this.quantity == 0) {
+            this.isOut = true;
+        } else if (this.isOut && this.quantity != 0) {
+            this.isOut = false;
         }
     }
     public ResourceType getType() {
@@ -46,7 +56,15 @@ public class Resource {
     public Unit getUnit() {
         return unit;
     }
-    
+    public boolean getIsLow() {
+        return isLow;
+    }
+    public void setIsLow(boolean isLow) {
+        this.isLow = isLow;
+    }
+    public boolean getIsOut() {
+        return isOut;
+    }
     @Override
     public boolean equals(Object other) {
         if (!(other instanceof Resource) || other == null) {
