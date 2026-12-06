@@ -174,6 +174,7 @@ public class Volunteer extends User {
      * @param credential The credential to be added.
      */
     public void submitCredential(Credential credential) {
+        if (credential == null) return;
         this.credentials.add(credential);
     }
 
