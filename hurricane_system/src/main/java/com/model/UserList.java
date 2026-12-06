@@ -24,7 +24,7 @@ public class UserList {
   }
 
   public void addUser(User user) {
-    if (users.containsKey(user.getUsername())) {
+    if (users.containsKey(user.getUsername().toLowerCase())) {
       return;
     }
     users.put(user.getUsername().toLowerCase(), user);
