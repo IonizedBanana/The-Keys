@@ -3,16 +3,29 @@ package com.controllers;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Optional;
+
+import com.hurricane.App;
 
 import com.model.Hurricane;
 import com.model.HurricaneApplication;
 import com.model.HurricaneStatus;
 import com.model.Shelter;
 import com.model.users.User;
+import com.model.users.Victim;
 
+import javafx.beans.binding.Bindings;
+import javafx.beans.property.SimpleIntegerProperty;
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -121,6 +134,7 @@ public class HomeController {
     }
 
     private void showShelters(ArrayList<Shelter> shelters) {
+        shelterList.getChildren().clear();
         shelters.sort(Comparator.comparingInt(Shelter::availableSpace).reversed());
         if (shelters.isEmpty()) {
             Label none = new Label("No shelters are open yet.");
@@ -128,12 +142,15 @@ public class HomeController {
             shelterList.getChildren().add(none);
             return;
         }
+        // only victims are heading to a shelter, so only they get the notify button
+        User user = HurricaneApplication.getInstance().getCurrentUser();
+        Victim victim = user instanceof Victim ? (Victim) user : null;
         for (Shelter shelter : shelters.subList(0, Math.min(SHELTERS_SHOWN, shelters.size()))) {
-            shelterList.getChildren().add(shelterRow(shelter));
+            shelterList.getChildren().add(shelterRow(shelter, victim));
         }
     }
 
-    private HBox shelterRow(Shelter shelter) {
+    private HBox shelterRow(Shelter shelter, Victim victim) {
         Label name = new Label(shelter.getName());
         name.getStyleClass().add("h3");
         String city = shelter.getAddress() == null ? "" : shelter.getAddress().getCity() + "  ·  ";
@@ -145,14 +162,222 @@ public class HomeController {
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
         HBox row = new HBox(12, text, spacer, capacityTag(shelter));
+        if (victim != null) {
+            row.getChildren().add(notifyButton(shelter, victim));
+        }
         row.getStyleClass().add("divided-row");
         row.setAlignment(Pos.CENTER_LEFT);
         return row;
     }
 
+    /**
+     * A button that tells the shelter the victim's party is on the way. Once
+     * they've been told, it reopens the dialog to change or cancel the arrival.
+     */
+    private Button notifyButton(Shelter shelter, Victim victim) {
+        Victim.Party party = victim.new Party(victim);
+        Button button = new Button();
+        button.getStyleClass().addAll("small", "secondary");
+        button.setMinWidth(Region.USE_PREF_SIZE);
+
+        if (shelter.getExpectedArrivals().containsKey(party.getName())) {
+            button.setText("✓ Notified");
+            button.setTooltip(new Tooltip("Change or cancel your arrival"));
+            button.setOnAction(event -> openArrival(shelter, victim));
+        } else if (shelter.availableSpace() <= 0) {
+            button.setText("No room");
+            button.setDisable(true);
+        } else {
+            button.setText("Notify Arrival");
+            button.setOnAction(event -> openArrival(shelter, victim));
+        }
+        return button;
+    }
+
+    /**
+     * Shows the arrival dialog and applies what the victim picks. For a shelter
+     * they haven't notified yet it confirms the notification; for one they have,
+     * it lets them change the party size or cancel the arrival.
+     */
+    private void openArrival(Shelter shelter, Victim victim) {
+        // keep the same name so the shelter still knows it's this victim's party
+        String key = victim.new Party(victim).getName();
+        Victim.Party current = shelter.getExpectedArrivals().get(key);
+
+        ButtonType send = new ButtonType(current == null ? "Notify Shelter" : "Update", ButtonBar.ButtonData.OK_DONE);
+        ButtonType cancelArrival = new ButtonType("Cancel Arrival", ButtonBar.ButtonData.LEFT);
+        ArrivalDialog dialog = new ArrivalDialog(shelter, victim, current, send, cancelArrival);
+        Optional<ButtonType> choice = dialog.showAndWait();
+        if (choice.isEmpty() || (choice.get() != send && choice.get() != cancelArrival)) {
+            return;
+        }
+        Victim.Party chosen = choice.get() == send ? dialog.party() : null;
+        saveArrival(shelter, key, current, chosen);
+    }
+
+    /**
+     * The arrival dialog: − / + steppers for people and pets, plus the buttons
+     * passed in. Started from the party the shelter already has, or the
+     * victim's saved party if the shelter hasn't been told yet.
+     */
+    private class ArrivalDialog extends Dialog<ButtonType> {
+        private final Victim victim;
+        private final Victim.Party start;
+        private final SimpleIntegerProperty people;
+        private final SimpleIntegerProperty pets;
+
+        ArrivalDialog(Shelter shelter, Victim victim, Victim.Party current, ButtonType send, ButtonType cancelArrival) {
+            this.victim = victim;
+            this.start = current != null ? current : victim.new Party(victim);
+            boolean editing = current != null;
+
+            // room left, counting the space this party is already holding
+            int space = Math.max(1, shelter.availableSpace() + (editing ? current.getSize() : 0));
+            people = new SimpleIntegerProperty(Math.min(Math.max(1, start.getSize()), space));
+            pets = new SimpleIntegerProperty(Math.max(0, start.getPets()));
+
+            Label title = new Label(editing
+                    ? "Your arrival at " + shelter.getName()
+                    : "Let " + shelter.getName() + " know you're coming");
+            title.getStyleClass().add("h2");
+            title.setWrapText(true);
+            Label spaces = new Label(editing
+                    ? "They're holding room for your party. Change the numbers, or cancel if you're not going."
+                    : shelter.availableSpace() + " spaces open. They'll hold room for your party.");
+            spaces.getStyleClass().add("text-secondary");
+            spaces.setWrapText(true);
+
+            Label limit = new Label();
+            limit.getStyleClass().add("caption");
+            limit.textProperty().bind(Bindings.when(people.greaterThanOrEqualTo(space))
+                    .then("That's all the space this shelter has left.")
+                    .otherwise(""));
+
+            VBox content = new VBox(20,
+                    new VBox(6, title, spaces),
+                    stepper("People", "including you", people, 1, space),
+                    stepper("Pets", "dogs, cats, etc...", pets, 0, Integer.MAX_VALUE),
+                    limit);
+            content.setPadding(new Insets(24));
+            content.setPrefWidth(440);
+
+            setTitle(editing ? "Your Arrival" : "Notify Arrival");
+            initOwner(shelterList.getScene().getWindow());
+            DialogPane pane = getDialogPane();
+            // dialogs open in their own window, so they don't get the scene's stylesheet
+            pane.getStylesheets().add(App.class.getResource("styles.css").toExternalForm());
+            pane.setContent(content);
+            if (editing) {
+                ButtonType close = new ButtonType("Close", ButtonBar.ButtonData.CANCEL_CLOSE);
+                pane.getButtonTypes().addAll(cancelArrival, close, send);
+                pane.lookupButton(cancelArrival).getStyleClass().add("danger");
+                pane.lookupButton(close).getStyleClass().add("secondary");
+            } else {
+                pane.getButtonTypes().addAll(ButtonType.CANCEL, send);
+                pane.lookupButton(ButtonType.CANCEL).getStyleClass().add("secondary");
+            }
+        }
+
+        /** The party with the counts picked in the dialog. */
+        Victim.Party party() {
+            return victim.new Party(start.getName(), people.get(), pets.get(), start.getList());
+        }
+    }
+
+    /**
+     * A − count + row for picking a number between min and max.
+     */
+    private static HBox stepper(String name, String hint, SimpleIntegerProperty value, int min, int max) {
+        Label label = new Label(name);
+        label.getStyleClass().add("field-label");
+        label.setMinWidth(60);
+
+        Button minus = new Button("−");
+        minus.getStyleClass().add("icon");
+        minus.disableProperty().bind(value.lessThanOrEqualTo(min));
+        minus.setOnAction(event -> value.set(value.get() - 1));
+
+        Label count = new Label();
+        count.getStyleClass().add("h3");
+        count.setMinWidth(24);
+        count.setAlignment(Pos.CENTER);
+        count.textProperty().bind(value.asString());
+
+        Button plus = new Button("+");
+        plus.getStyleClass().add("icon");
+        plus.disableProperty().bind(value.greaterThanOrEqualTo(max));
+        plus.setOnAction(event -> value.set(value.get() + 1));
+
+        Label caption = new Label(hint);
+        caption.getStyleClass().add("caption");
+
+        HBox row = new HBox(12, label, minus, count, plus, caption);
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
+    }
+
+    /**
+     * Notifies the shelter, updates the party it's expecting, or cancels the
+     * arrival, then saves. If saving fails the shelter is put back how it was.
+     *
+     * @param key     the name the shelter files this victim's party under
+     * @param current the party the shelter was already expecting, or null
+     * @param chosen  the party to send, or null to cancel the arrival
+     */
+    private void saveArrival(Shelter shelter, String key, Victim.Party current, Victim.Party chosen) {
+        HurricaneApplication app = HurricaneApplication.getInstance();
+        // not unregisterArrival: that also takes them out of the shelter's used capacity
+        if (chosen == null) {
+            shelter.getExpectedArrivals().remove(key);
+        } else {
+            shelter.notify(chosen);
+        }
+
+        boolean saved = app.saveData();
+        if (!saved) {
+            if (current == null) {
+                shelter.getExpectedArrivals().remove(key);
+            } else {
+                shelter.notify(current);
+            }
+        }
+
+        String message;
+        if (!saved) {
+            message = "We couldn't update " + shelter.getName() + ". Try again.";
+        } else if (chosen == null) {
+            message = "We let " + shelter.getName() + " know you're no longer coming.";
+        } else if (current != null) {
+            message = "We let " + shelter.getName() + " know your party is now " + describe(chosen) + ".";
+        } else {
+            message = "We let " + shelter.getName() + " know your party of " + describe(chosen) + " is on the way.";
+        }
+        showShelterMessage(message, saved);
+    }
+
+    /** "3 people and 1 pet", "1 person", etc. */
+    private static String describe(Victim.Party party) {
+        String text = party.getSize() + (party.getSize() == 1 ? " person" : " people");
+        if (party.getPets() > 0) {
+            text += " and " + party.getPets() + (party.getPets() == 1 ? " pet" : " pets");
+        }
+        return text;
+    }
+
+    /** Redraws the shelters (so spaces and buttons are current) with a message on top. */
+    private void showShelterMessage(String text, boolean ok) {
+        showShelters(HurricaneApplication.getInstance().getShelters());
+        Label message = new Label(text);
+        message.getStyleClass().add(ok ? "text-primary" : "error-label");
+        message.setWrapText(true);
+        shelterList.getChildren().add(0, message);
+    }
+
     private Label capacityTag(Shelter shelter) {
         Label tag = new Label();
         tag.getStyleClass().add("tag");
+        // the shelter name truncates before the tag does
+        tag.setMinWidth(Region.USE_PREF_SIZE);
         if (shelter.availableSpace() <= 0) {
             tag.setText("FULL");
             tag.getStyleClass().add("tag-danger");
