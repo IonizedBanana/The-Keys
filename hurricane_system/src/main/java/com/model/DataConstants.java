@@ -56,6 +56,8 @@ public class DataConstants {
   public static final String SHELTER_WORKER_SHELTER = "shelter";
   public static final String PERSON_NAME = "name";
   public static final String PERSON_IS_PET = "isPet";
+  public static final String PARTY_PEOPLE = "people";
+  public static final String PARTY_PETS = "pets";
 
   // request consts
   public static final String REQUEST_FILE_PATH = "../json/requests.json";
