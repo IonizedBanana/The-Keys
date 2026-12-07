@@ -1,5 +1,6 @@
 package com.controllers;
 
+import java.io.IOException;
 import java.io.File;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -7,6 +8,7 @@ import java.util.Date;
 
 import com.model.users.*;
 import com.model.*;
+import com.hurricane.App;
 
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
@@ -15,7 +17,7 @@ import javafx.scene.layout.*;
 import javafx.stage.FileChooser;
 /**
  * 
- * VolunteerProfileController
+ * VolunteerProfileController the controller for the profile screen of the volunteer user type
  * @author LoganH627
  */
 public class VolunteerProfileController {
@@ -30,7 +32,9 @@ public class VolunteerProfileController {
     @FXML private NavController navController;
 
     private File selectedProofFile;
-
+    /**
+     * sets up the screens when they are opening
+     */
     @FXML
     public void initialize() {
         if(navController != null) {
@@ -93,6 +97,9 @@ public class VolunteerProfileController {
             }
         }
     }
+    /**
+     * updates the availability toggle to switch between a volunteer being available for requests or not
+     */
     @FXML
     private void handleAvailabilityToggle() {
         Volunteer volunteer = getCurrentVolunteer();
@@ -101,6 +108,18 @@ public class VolunteerProfileController {
             availableToggle.setText(availableToggle.isSelected() ? "Available" : "Unavailable");
         }
     }
+    /**
+     * logs the user out of the volunteer profile and sends user to the landing screen when clicked
+     * @throws IOException the error if switching the screen fails
+     */
+    @FXML
+    private void logout() throws IOException {
+        HurricaneApplication.getInstance().logout();
+        App.setRoot("landing");
+    }
+    /**
+     * this updates the expertise of a volunteer when a button is clicked to change it
+     */
     @FXML
     private void handleExpertiseChange() {
         Volunteer volunteer = getCurrentVolunteer();
@@ -113,6 +132,9 @@ public class VolunteerProfileController {
         if (expAssistance.isSelected()) updated.add(ResponseType.ASSISTANCE);
         if (expMedical.isSelected()) updated.add(ResponseType.MEDICAL);
     }
+    /**
+     * this deals with when a volunteer sumbits their credentials and adds it to the list of their credentials
+     */
     @FXML
     private void handleSubmitCredential() {
         String type = credentialTypeCombo.getValue();
@@ -155,6 +177,9 @@ public class VolunteerProfileController {
             uploadProofButton.setText("+ Upload proof");
         }
     }
+    /**
+     * this deals with a volunteer uploading a file to help prove their credentials
+     */
     @FXML 
     private void handleUploadProof(){
         FileChooser chooser = new FileChooser();
@@ -164,6 +189,14 @@ public class VolunteerProfileController {
             uploadProofButton.setText("checkMark " + selectedProofFile.getName());
         }
     }
+    /**
+     * this make a row for credentials based on the credential information given
+     * @param type the type of credentials
+     * @param issuer the person who gave the credentials
+     * @param expiry the experation date of the credentials
+     * @param hasProof wither or not a volunteer has uploaded proof
+     * @param isVerified wither or not the credential has been verified by a different user
+     */
     private void addCredentialRow(String type, String issuer, String expiry, boolean hasProof, boolean isVerified) {
         HBox row = new HBox(12);
         row.getStyleClass().add("list-row");
@@ -182,6 +215,10 @@ public class VolunteerProfileController {
         row.getChildren().addAll(info, statusBadge);
         credentialsListVBox.getChildren().add(row);
     }
+    /**
+     * gets the current volunteer for other methods to use
+     * @return the current volunteer being used
+     */
     private Volunteer getCurrentVolunteer() {
         User user = HurricaneApplication.getInstance().getCurrentUser();
         return (user instanceof Volunteer) ? (Volunteer) user : null;

@@ -20,7 +20,7 @@ import javafx.application.Platform;
 import javafx.concurrent.Task;
 /**
  * 
- * OpenRequestsController
+ * OpenRequestsController the controller for the requests screen of the volunteer user type
  * @author LoganH627
  */
 public class OpenRequestsController {
@@ -36,7 +36,10 @@ public class OpenRequestsController {
     private ToggleGroup filterGroup;
     private List<Request> allRequests = new ArrayList<>();
     private final Map<Request, Double> distanceCache = new HashMap<>();
-
+    /**
+     * 
+     * sets up the screens when they are opening
+     */
     @FXML
     public void initialize() { 
         filterGroup = new ToggleGroup();
@@ -75,6 +78,9 @@ public class OpenRequestsController {
         renderRequestCards();
         loadDistancesAsync();
     }
+    /**
+     * is the method for checking the toggle of a filter when clicking a request filter 
+     */
     @FXML
     private void handleFilter() { 
         if (filterGroup.getSelectedToggle() == null) {
@@ -82,6 +88,9 @@ public class OpenRequestsController {
         }
         renderRequestCards();
     }
+    /**
+     * sets up the availability toggle to switch between a volunteer being available for requests or not
+     */
     @FXML
     private void handleAvailabilityToggle() {
         Volunteer volunteer = getCurrentVolunteer();
@@ -91,10 +100,20 @@ public class OpenRequestsController {
         }
         renderRequestCards();
     }
+    /**
+     * gets the current volunteer for other methods to use
+     * @return the current volunteer being used
+     */
     private Volunteer getCurrentVolunteer() {
         User user = HurricaneApplication.getInstance().getCurrentUser();
         return (user instanceof Volunteer) ? (Volunteer) user : null;
     }
+    /**
+     * this method tells wither a request is recommended for the current volunteer
+     * @param request an open request 
+     * @param volunteer the volunteer looking for a request
+     * @return returns wither a request is recommended for a volunteer based on distance and expertise
+     */
     private boolean isRecommended(Request request, Volunteer volunteer) {
         if (request.getStatus() != ResponseStatus.WAITING || volunteer == null) return false;
         Double miles = distanceCache.get(request);
@@ -102,11 +121,19 @@ public class OpenRequestsController {
         ArrayList<ResponseType> expertise = volunteer.getFieldsOfExpertise();
         return expertise != null && expertise.contains(request.getResponderType());
     }
+    /**
+     * checks to see if a volunteer already has a request so then they couldn't get anymore 
+     * @param volunteer the volunteer using the app 
+     * @return wither or not a volunteer can accept a new request
+     */
     private boolean canAcceptRequests(Volunteer volunteer) {
         if (volunteer == null) return true;
         boolean hasActive = volunteer.getAssignedRequest() != null && volunteer.getAssignedRequest().getStatus() != ResponseStatus.COMPLETE;
         return volunteer.getIsAvailible() && !hasActive;
     }
+    /**
+     * this makes the request card for the list to show up on the page
+     */
     private void renderRequestCards() {
         requestListVBox.getChildren().clear();
         ToggleButton selected = (ToggleButton) filterGroup.getSelectedToggle();
@@ -127,6 +154,12 @@ public class OpenRequestsController {
             requestListVBox.getChildren().add(createRequestRow(request, volunteer));
         }
     }
+    /**
+     * makes the row for the requests based on the requests given
+     * @param request the request for the box
+     * @param volunteer the volunteer using the app
+     * @return the horisantal box that is for the request card
+     */
     private HBox createRequestRow(Request request, Volunteer volunteer) {
         HBox card = new HBox(14);
         card.setAlignment(Pos.CENTER_LEFT);
@@ -178,6 +211,10 @@ public class OpenRequestsController {
         card.getChildren().addAll(textColumn, urgencyLabel);
         return card;
     }
+    /**
+     * loads the distance between the requests address and the volunteers address in the background then adds them to be used
+     * in the request cards
+     */
     private void loadDistancesAsync() {
         User user = HurricaneApplication.getInstance().getCurrentUser();
         Address home = (user != null) ? user.getAddress() : null;
@@ -207,6 +244,12 @@ public class OpenRequestsController {
         t.setDaemon(true);
         t.start();
     }
+    /**
+     * calculates the miles between a volunteers location and a requests location to find the distance
+     * @param a the coordinates of a location
+     * @param b the coordinates of another location
+     * @return the amount of miles inbetween the two locations
+     */
     private double calculateMiles(Coordinates a, Coordinates b) {
         double earthRadiusMiles = 3958.8;
         double dLat = Math.toRadians(b.getLatitude() - a.getLatitude());
@@ -216,6 +259,9 @@ public class OpenRequestsController {
         double h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
         return 2 * earthRadiusMiles * Math.asin(Math.sqrt(h));
     }
+    /**
+     * updates wither or not a volunteer has an open request and if so shows the open request box on the screen
+     */
     private void updateActiveSidebar() {
         Volunteer volunteer = getCurrentVolunteer();
         Request active = (volunteer != null) ? volunteer.getAssignedRequest() : null;
@@ -239,6 +285,9 @@ public class OpenRequestsController {
             activeMetaLabel.setText(shortId + " . " + name);
         }
     }
+    /**
+     * sends user to the active assignment screen when clicked
+     */
     @FXML
     private void handleOpenAssignment() {
         try {

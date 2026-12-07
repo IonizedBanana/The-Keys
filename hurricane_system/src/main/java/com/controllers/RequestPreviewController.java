@@ -14,7 +14,7 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 /**
  * 
- * RequestPreviewController
+ * RequestPreviewController the controller for the preview of a request when clicked screen of the volunteer user type
  * @author LoganH627
  */
 public class RequestPreviewController {
@@ -26,7 +26,9 @@ public class RequestPreviewController {
     @FXML private Label recommendedBadge, recommendedBannerText;
     @FXML private HBox recommendedBanner;
     @FXML private NavController navController;
-    
+    /**
+     * sets up the screens when they are opening
+     */
     @FXML
     public void initialize() {
         if(navController != null) {
@@ -60,6 +62,9 @@ public class RequestPreviewController {
             }
         }
     }
+    /**
+     * sends user to the open requests screen when clicked
+     */
     @FXML
     private void handleBack() {
         try {
@@ -68,6 +73,9 @@ public class RequestPreviewController {
             e.printStackTrace();
         }
     }
+    /**
+     * adds the request to the volunteers active requests and then sends the user to the active requests screen 
+     */
     @FXML 
     private void handleAcceptRequest() {
         if (selectedRequest == null) return;
@@ -90,6 +98,11 @@ public class RequestPreviewController {
             e.printStackTrace();
         }
     }
+    /**
+     * finds the party members of a request and returns a list of all of them
+     * @param request the request that the party will come from
+     * @return a string of the party members
+     */
     private String buildPartySummary(Request request) {
         User user = request.getRequesteeUser();
         if (user instanceof Victim) {

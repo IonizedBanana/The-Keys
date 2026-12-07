@@ -45,6 +45,7 @@
                             <ToggleButton fx:id="expMedical" text="Medical" styleClass="chip" onAction="#handleExpertiseChange" />
                         </FlowPane>
                         <Label text="Medical needs a verified medical license or CPR certification." styleClass="text-muted" wrapText="true" />
+                        <Button text="Log Out" maxWidth="Infinity" styleClass="secondary" onAction="#logout" />
                     </VBox>
                 </VBox>
                 <VBox spacing="16" HBox.hgrow="ALWAYS">

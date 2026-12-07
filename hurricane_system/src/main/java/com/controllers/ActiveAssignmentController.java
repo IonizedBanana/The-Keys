@@ -23,7 +23,7 @@ import javafx.concurrent.Task;
 import javafx.scene.layout.VBox;
 /**
  * 
- * ActiveAssignmentController
+ * ActiveAssignmentController the controller for the current active assignment screen of the volunteer user type
  * @author LoganH627
  */
 public class ActiveAssignmentController {
@@ -39,7 +39,9 @@ public class ActiveAssignmentController {
     private ToggleGroup statusGroup;
     private User requesteeUser;
     private Shelter selectedShelter;
-
+    /**
+     * sets up the screens when they are opening
+     */
     @FXML
     public void initialize() {
         if(navController != null) {
@@ -94,6 +96,9 @@ public class ActiveAssignmentController {
         });
         loadBestShelterAndDirections();
     }
+    /**
+     * makes and adds all party members to a list
+     */
     private void populatePartyList() {
         if (partyListVBox == null) return;
         partyListVBox.getChildren().clear();
@@ -114,6 +119,10 @@ public class ActiveAssignmentController {
             activeRequest.getRequestee();
         partyListVBox.getChildren().add(new Label(fallbackName + " . Party of 1"));
     }
+    /**
+     * looks through the shelters and finds the best of based on accomadations and distance then finds the directions to the shelter 
+     * from the request location
+     */
     private void loadBestShelterAndDirections() {
         List<Shelter> shelters = new ArrayList<>(ShelterList.getInstance().getShelterList().values());
         if (shelters.isEmpty()) {
@@ -198,6 +207,15 @@ public class ActiveAssignmentController {
         t.setDaemon(true);
         t.start();
     }
+    /**
+     * this updates the shelter box in the screen based on the information given about a shelter
+     * @param best the shelter that matches the requirements the best
+     * @param matching any matching shelter to the requirments 
+     * @param distMap a map of distances
+     * @param reqPets wither a shelter allows for pets
+     * @param reqMedical wither a shelter has medical help
+     * @param directions the directions to the shelter
+     */
     private void updateShelterUI(Shelter best, List<Shelter> matching, Map<Shelter, Double> distMap, boolean reqPets, 
         boolean reqMedical, String[] directions) {
         
@@ -246,6 +264,9 @@ public class ActiveAssignmentController {
             }
         }
     }
+    /**
+     * makes a file to export the directions to a shelter to
+     */
     @FXML
     private void handleExportTripSheet() {
         if (activeRequest == null) return;
@@ -257,6 +278,9 @@ public class ActiveAssignmentController {
             activeRequest.exportToTxt(file.getAbsolutePath(), responder, selectedShelter);
         }
     }
+    /**
+     * this calls the requester based on the victims information
+     */
     @FXML
     private void handleCallRequester() {
         if ( activeRequest == null) return;
@@ -268,6 +292,13 @@ public class ActiveAssignmentController {
         alert.setContentText("Connecting call to " + name + "...");
         alert.showAndWait();
     }
+    /**
+     * 
+     * calculates the miles between a volunteers location and a requests location to find the distance
+     * @param a the coordinates of a location
+     * @param b the coordinates of another location
+     * @return the amount of miles inbetween the two locations
+     */
     private double calculateMiles(Coordinates a, Coordinates b) {
         double earthRadiusMiles = 3958.8;
         double dLat = Math.toRadians(b.getLatitude() - a.getLatitude());
