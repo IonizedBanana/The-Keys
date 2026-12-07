@@ -50,6 +50,7 @@ Admins run the app. They manage shelters, push alerts to users, and create and m
 - [Implementation Presentation](https://youtu.be/WpNw3_04NSM)
 - [App Prototype](documents/app-prototype.pdf)
 - [App Prototype Video](https://youtu.be/imgQdmCVbDg)
+- [App Final Presentation](https://youtu.be/IN35ecEDz1M)
 
 ## <img src="documents/icons/square-kanban.svg" width="22" alt=""> Project Board
 [SCRUM Board](https://github.com/users/IonizedBanana/projects/2)
