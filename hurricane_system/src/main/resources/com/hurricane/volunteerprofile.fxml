@@ -1,91 +1,153 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
 
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- A volunteer's profile: availability, what they can help with, and their credentials -->
 <BorderPane xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.controllers.VolunteerProfileController">
-    <top>
-        <fx:include fx:id="nav" source="nav.fxml" />
-    </top>
-    <center>
-        <VBox spacing="18.0" maxWidth="1060.0" BorderPane.alignment="TOP_CENTER">
-            <padding>
-                <Insets bottom="24.0" left="24.0" right="24.0" top="24.0" />
-            </padding>
-            <VBox spacing="4">
-                <Label text="Volunteer Profile" styleClass="h1" />
-                <Label text="Verified credentials help dispatchers send the right person to each request." styleClass="text-secondary" />
-            </VBox>
-            <HBox spacing="20">
-                <VBox spacing="16"  prefWidth="360"   minWidth="360">
-                    <VBox spacing="10" styleClass="card">
-                        <HBox spacing="12" alignment="CENTER_LEFT">
-                            <Label fx:id="avatarInitialsLabel" text="RD" minWidth="44" minHeight="44" alignment="CENTER" styleClass="h2, avater_badge" />
-                            <VBox  spacing="2">
-                                <Label fx:id="profileNameLabel" text="Rose Delgado" styleClass="h3" />
-                                <Label fx:id="profileMetaLabel" text="Charleston, SC" styleClass="text-muted" />
-                            </VBox>
-                        </HBox>
-                        <HBox alignment="CENTER_LEFT" styleClass="alert-banner, alert-success">
-                        </HBox>
-                    </VBox>
-                    <HBox alignment="CENTER_LEFT" spacing="12" styleClass="card">
-                        <VBox HBox.hgrow="ALWAYS" spacing="4">
-                            <Label text="Available to Help" styleClass="h3" />
-                            <Label text="Turn off when you're done for the day." styleClass="text-muted" wrapText="true" />
+   <top>
+      <fx:include fx:id="nav" source="nav.fxml" />
+   </top>
+   <center>
+      <ScrollPane fitToWidth="true">
+         <content>
+            <VBox spacing="20.0">
+               <padding>
+                  <Insets bottom="40.0" left="48.0" right="48.0" top="32.0" />
+               </padding>
+               <children>
+                  <VBox spacing="6.0">
+                     <children>
+                        <Label text="Volunteer Profile" styleClass="h1" />
+                        <Label text="Verified credentials help dispatchers send the right person to each request." styleClass="text-secondary" />
+                     </children>
+                  </VBox>
+
+                  <HBox spacing="20.0" alignment="TOP_LEFT">
+                     <children>
+                        <VBox spacing="16.0" prefWidth="360.0" minWidth="320.0">
+                           <children>
+                              <VBox spacing="14.0" styleClass="card">
+                                 <children>
+                                    <HBox alignment="CENTER_LEFT" spacing="14.0">
+                                       <children>
+                                          <Label fx:id="avatarLabel" styleClass="avatar, large" />
+                                          <VBox spacing="2.0">
+                                             <children>
+                                                <Label fx:id="nameLabel" styleClass="h2" wrapText="true" />
+                                                <Label fx:id="metaLabel" styleClass="caption" wrapText="true" />
+                                             </children>
+                                          </VBox>
+                                       </children>
+                                    </HBox>
+                                    <HBox fx:id="identityBanner" alignment="CENTER_LEFT" spacing="10.0" styleClass="alert-banner">
+                                       <children>
+                                          <Label fx:id="identityIcon" />
+                                          <Label fx:id="identityText" wrapText="true" />
+                                       </children>
+                                    </HBox>
+                                    <Button text="Log Out" styleClass="secondary" maxWidth="Infinity" onAction="#logout" />
+                                 </children>
+                              </VBox>
+
+                              <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="card">
+                                 <children>
+                                    <VBox spacing="2.0" HBox.hgrow="ALWAYS">
+                                       <children>
+                                          <Label text="Available to help" styleClass="h3" />
+                                          <Label text="Turn off when you're done for the day. You'll stop getting new requests." styleClass="caption" wrapText="true" />
+                                       </children>
+                                    </VBox>
+                                    <ToggleButton fx:id="availableToggle" styleClass="chip" minWidth="-Infinity" onAction="#toggleAvailable" />
+                                 </children>
+                              </HBox>
+
+                              <VBox spacing="10.0" styleClass="card">
+                                 <children>
+                                    <Label text="Fields of expertise" styleClass="h3" />
+                                    <FlowPane hgap="8.0" vgap="8.0">
+                                       <children>
+                                          <ToggleButton fx:id="travelChip" text="Travel" styleClass="chip" userData="TRAVEL" onAction="#changeExpertise" />
+                                          <ToggleButton fx:id="resourceChip" text="Resource" styleClass="chip" userData="RESOURCE" onAction="#changeExpertise" />
+                                          <ToggleButton fx:id="assistanceChip" text="Assistance" styleClass="chip" userData="ASSISTANCE" onAction="#changeExpertise" />
+                                          <ToggleButton fx:id="medicalChip" text="Medical" styleClass="chip" userData="MEDICAL" onAction="#changeExpertise" />
+                                       </children>
+                                    </FlowPane>
+                                    <Label text="Medical needs a verified medical license or CPR certification." styleClass="caption" wrapText="true" />
+                                 </children>
+                              </VBox>
+                           </children>
                         </VBox>
-                        <ToggleButton fx:id="availableToggle" text="Available" minWidth="-Infinity" styleClass="chip" onAction="#handleAvailabilityToggle" />
-                    </HBox>
-                    <VBox spacing="10" styleClass="card">
-                        <Label text="Fields of expertise" styleClass="h3" />
-                        <FlowPane hgap="8" vgap="8">
-                            <ToggleButton fx:id="expTravel" text="Travel" styleClass="chip" onAction="#handleExpertiseChange" />
-                            <ToggleButton fx:id="expResource" text="Resource" styleClass="chip" onAction="#handleExpertiseChange" />
-                            <ToggleButton fx:id="expAssistance" text="Assistance" styleClass="chip" onAction="#handleExpertiseChange" />
-                            <ToggleButton fx:id="expMedical" text="Medical" styleClass="chip" onAction="#handleExpertiseChange" />
-                        </FlowPane>
-                        <Label text="Medical needs a verified medical license or CPR certification." styleClass="text-muted" wrapText="true" />
-                    </VBox>
-                </VBox>
-                <VBox spacing="16" HBox.hgrow="ALWAYS">
-                    <VBox spacing="12" styleClass="card">
-                        <Label text="Credentials" styleClass="h3" />
-                        <ScrollPane fitToWidth="true" prefHeight="130" maxHeight="130">
-                            <content>
-                                <VBox fx:id="credentialsListVBox" spacing="10">
-                                </VBox>
-                            </content>
-                        </ScrollPane>
-                    </VBox>
-                    <VBox spacing="12" styleClass="card">
-                        <Label text="Add a credential" styleClass="h2" />
-                        <GridPane hgap="16" vgap="12">
-                            <columnConstraints>
-                                <ColumnConstraints percentWidth="50" />
-                                <ColumnConstraints percentWidth="50" />
-                            </columnConstraints>
-                            <VBox spacing="4" GridPane.rowIndex="0" GridPane.columnIndex="0">
-                                <Label text="Type" styleClass="field-label" />
-                                <ComboBox fx:id="credentialTypeCombo" maxWidth="Infinity" />
-                            </VBox>
-                            <VBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="1">
-                                <Label text="Issued by" styleClass="field-label" />
-                                <TextField fx:id="issuedByField" promptText="e.g. SC Board of Nursing" />
-                            </VBox>
-                            <VBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="0">
-                                <Label text="Expiration date" styleClass="field-label" />
-                                <DatePicker fx:id="expirationField" promptText="MM / YYYY" maxWidth="Infinity"/>
-                            </VBox>
-                            <VBox spacing="4" alignment="BOTTOM_LEFT" GridPane.rowIndex="1" GridPane.columnIndex="1">
-                                <Button fx:id="uploadProofButton" text="+ Upload proof" styleClass="secondary" maxWidth="Infinity" onAction="#handleUploadProof" />
-                            </VBox>
-                            <VBox spacing="4" alignment="BOTTOM_RIGHT" GridPane.columnIndex="1" GridPane.rowIndex="2">
-                                <Button text="Submit for Verification" onAction="#handleSubmitCredential" />
-                            </VBox>
-                        </GridPane>
-                    </VBox>
-                </VBox>
-            </HBox>
-        </VBox>
-    </center>
+
+                        <VBox spacing="16.0" HBox.hgrow="ALWAYS" prefWidth="0.0">
+                           <children>
+                              <Label fx:id="messageLabel" wrapText="true" />
+                              <VBox spacing="4.0" styleClass="card">
+                                 <children>
+                                    <Label text="Credentials" styleClass="h3">
+                                       <VBox.margin>
+                                          <Insets bottom="6.0" />
+                                       </VBox.margin>
+                                    </Label>
+                                    <VBox fx:id="credentialList" />
+                                 </children>
+                              </VBox>
+
+                              <VBox spacing="14.0" styleClass="card">
+                                 <children>
+                                    <Label text="Add a credential" styleClass="h3" />
+                                    <HBox spacing="12.0">
+                                       <children>
+                                          <VBox spacing="6.0" HBox.hgrow="ALWAYS" prefWidth="0.0">
+                                             <children>
+                                                <Label text="Type" styleClass="field-label" />
+                                                <ComboBox fx:id="typeBox" maxWidth="Infinity" />
+                                             </children>
+                                          </VBox>
+                                          <VBox spacing="6.0" HBox.hgrow="ALWAYS" prefWidth="0.0">
+                                             <children>
+                                                <Label text="Issued by" styleClass="field-label" />
+                                                <TextField fx:id="issuerField" promptText="e.g. SC Board of Nursing" />
+                                             </children>
+                                          </VBox>
+                                       </children>
+                                    </HBox>
+                                    <HBox spacing="12.0" alignment="BOTTOM_LEFT">
+                                       <children>
+                                          <VBox spacing="6.0" HBox.hgrow="ALWAYS" prefWidth="0.0">
+                                             <children>
+                                                <Label text="Expiration date" styleClass="field-label" />
+                                                <TextField fx:id="expirationField" promptText="MM / YYYY" />
+                                             </children>
+                                          </VBox>
+                                          <Region HBox.hgrow="ALWAYS" prefWidth="0.0" />
+                                       </children>
+                                    </HBox>
+                                    <Label fx:id="errorLabel" styleClass="error-label" wrapText="true" />
+                                    <HBox alignment="CENTER_RIGHT">
+                                       <children>
+                                          <Button text="Submit for Verification" onAction="#submitCredential" />
+                                       </children>
+                                    </HBox>
+                                 </children>
+                              </VBox>
+                           </children>
+                        </VBox>
+                     </children>
+                  </HBox>
+               </children>
+            </VBox>
+         </content>
+      </ScrollPane>
+   </center>
 </BorderPane>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Every volunteer, whether they're free, and what they're working on -->
+<BorderPane xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.controllers.DispatcherVolunteersController">
+   <top>
+      <fx:include fx:id="nav" source="nav.fxml" />
+   </top>
+   <center>
+      <ScrollPane fitToWidth="true">
+         <content>
+            <VBox spacing="24.0">
+               <padding>
+                  <Insets bottom="40.0" left="48.0" right="48.0" top="32.0" />
+               </padding>
+               <children>
+                  <VBox spacing="6.0">
+                     <children>
+                        <Label text="Volunteers" styleClass="h1" />
+                        <Label text="Who's free to help, what they're trained for, and what they're on now." styleClass="text-secondary" />
+                     </children>
+                  </VBox>
+                  <HBox fx:id="statsRow" spacing="12.0" />
+                  <VBox spacing="4.0" styleClass="card">
+                     <children>
+                        <HBox fx:id="tableHead" styleClass="table-head" spacing="12.0" />
+                        <VBox fx:id="volunteerList" />
+                     </children>
+                  </VBox>
+               </children>
+            </VBox>
+         </content>
+      </ScrollPane>
+   </center>
+</BorderPane>

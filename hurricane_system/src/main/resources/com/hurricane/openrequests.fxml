@@ -1,59 +1,101 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
 
-<BorderPane xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" 
-fx:controller="com.controllers.OpenRequestsController">
-    <top>
+<!-- Volunteer home: requests to pick up, recommended ones first -->
+<BorderPane xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.controllers.OpenRequestsController">
+   <fx:define>
+      <ToggleGroup fx:id="filterGroup" />
+   </fx:define>
+   <top>
       <fx:include fx:id="nav" source="nav.fxml" />
-    </top>
-    <center>
-        <HBox spacing="18.0" maxWidth="1060.0" BorderPane.alignment="TOP_CENTER">
-            <padding>
-                <Insets bottom="24.0" left="24.0" right="24.0" top="24.0" />
-            </padding>
-            <VBox spacing="14" HBox.hgrow="ALWAYS">   
-                <Label text="Open Requests" styleClass="h1" />
-                <Label text="Respond to nearby emergency request during active storm events." styleClass="text-secondary" />
-                <HBox spacing="8">
-                    <ToggleButton fx:id="filterAll" text="All Types" selected="true" styleClass="chip" onAction="#handleFilter"/>
-                    <ToggleButton fx:id="filterTravel" text="Travel" styleClass="chip" onAction="#handleFilter" />
-                    <ToggleButton fx:id="filterMedical" text="Medical" styleClass="chip" onAction="#handleFilter" />
-                    <ToggleButton fx:id="filterResource" text="Resource" styleClass="chip" onAction="#handleFilter"  />
-                    <ToggleButton fx:id="filterAssistance" text="Assistance" styleClass="chip" onAction="#handleFilter"  />
-                </HBox>
-                <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS">
-                    <VBox fx:id="requestListVBox" spacing="10" />
-                </ScrollPane>
-            </VBox>
-            <VBox spacing="16" prefWidth="340" minWidth="340">
-                <HBox alignment="CENTER_LEFT" spacing="12" styleClass="card">
-                    <VBox spacing="4" HBox.hgrow="ALWAYS">
-                        <Label text="Available to help" styleClass="h3" />
-                        <Label text="Dispatchers can send you requests" wrapText="true" styleClass="text-muted" />
-                    </VBox>
-                    <ToggleButton fx:id="availableToggle" text="Available" minWidth="-Infinity" styleClass="chip" onAction="#handleAvailabilityToggle" />
-                </HBox>
-                <VBox fx:id="activeAssignmentCard" spacing="10" styleClass="card">
-                    <HBox alignment="CENTER_LEFT" spacing="8">
-                        <Label text="Your active assignment" styleClass="text-muted" HBox.hgrow="ALWAYS"/>
-                        <Label fx:id="activeStatusBadge" text="IN PROGRESS" styleClass="tag, tag-warning" />
-                    </HBox>
-                    <Label fx:id="activeTitleLabel" text="Transport Request to Shelter" styleClass="h3" />
-                    <Label fx:id="activeMetaLabel" text="#SK-1042 * Gary Carter * Party of 3 + dog" styleClass="text-muted" />
-                    <Button text="Open Assignment" maxWidth="Infinity" styleClass="secondary" onAction="#handleOpenAssignment" />
-                </VBox>
-                <VBox spacing="8" styleClass="card">
-                    <Label text="Your expertise" styleClass="h3" />
-                    <FlowPane fx:id="expertiseTagsPane" hgap="6" vgap="6" />
-                    <Label text="Add credentials like CPR or First Aid in your profile to get Medical requests" wrapText="true" styleClass="text-muted" />
-                </VBox>
-            </VBox>
-        </HBox>
-    </center>
-</BorderPane>
-                    
+   </top>
+   <center>
+      <ScrollPane fitToWidth="true">
+         <content>
+            <VBox spacing="20.0">
+               <padding>
+                  <Insets bottom="40.0" left="48.0" right="48.0" top="32.0" />
+               </padding>
+               <children>
+                  <VBox spacing="6.0">
+                     <children>
+                        <Label text="Open Requests" styleClass="h1" />
+                        <Label fx:id="subtitleLabel" styleClass="text-secondary" wrapText="true" />
+                     </children>
+                  </VBox>
 
-                             
+                  <HBox spacing="20.0" alignment="TOP_LEFT">
+                     <children>
+                        <VBox spacing="12.0" HBox.hgrow="ALWAYS" prefWidth="0.0">
+                           <children>
+                              <HBox spacing="8.0">
+                                 <children>
+                                    <ToggleButton text="All types" styleClass="chip" toggleGroup="$filterGroup" userData="ALL" selected="true" />
+                                    <ToggleButton text="Travel" styleClass="chip" toggleGroup="$filterGroup" userData="TRAVEL" />
+                                    <ToggleButton text="Medical" styleClass="chip" toggleGroup="$filterGroup" userData="MEDICAL" />
+                                    <ToggleButton text="Resource" styleClass="chip" toggleGroup="$filterGroup" userData="RESOURCE" />
+                                    <ToggleButton text="Assistance" styleClass="chip" toggleGroup="$filterGroup" userData="ASSISTANCE" />
+                                 </children>
+                              </HBox>
+                              <VBox fx:id="requestList" spacing="10.0" />
+                           </children>
+                        </VBox>
+
+                        <VBox spacing="16.0" prefWidth="330.0" minWidth="300.0">
+                           <children>
+                              <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="card">
+                                 <children>
+                                    <VBox spacing="2.0" HBox.hgrow="ALWAYS">
+                                       <children>
+                                          <Label text="Available to help" styleClass="h3" />
+                                          <Label fx:id="availableHint" styleClass="caption" wrapText="true" />
+                                       </children>
+                                    </VBox>
+                                    <ToggleButton fx:id="availableToggle" styleClass="chip" minWidth="-Infinity" onAction="#toggleAvailable" />
+                                 </children>
+                              </HBox>
+
+                              <VBox fx:id="assignmentCard" spacing="10.0" styleClass="card">
+                                 <children>
+                                    <HBox alignment="CENTER_LEFT">
+                                       <children>
+                                          <Label text="Your active assignment" styleClass="caption" />
+                                          <Region HBox.hgrow="ALWAYS" />
+                                          <HBox fx:id="assignmentTagBox" />
+                                       </children>
+                                    </HBox>
+                                    <Label fx:id="assignmentTitle" styleClass="h3" wrapText="true" />
+                                    <Label fx:id="assignmentMeta" styleClass="caption" wrapText="true" />
+                                    <Button text="Open Assignment" styleClass="secondary" maxWidth="Infinity" onAction="#openAssignment" />
+                                 </children>
+                              </VBox>
+
+                              <VBox spacing="10.0" styleClass="card">
+                                 <children>
+                                    <Label text="Your expertise" styleClass="h3" />
+                                    <FlowPane fx:id="expertiseTags" hgap="6.0" vgap="6.0" />
+                                    <Label fx:id="expertiseHint" styleClass="caption" wrapText="true" />
+                                    <Button text="Edit in your profile" styleClass="link" onAction="#openProfile" />
+                                 </children>
+                              </VBox>
+                           </children>
+                        </VBox>
+                     </children>
+                  </HBox>
+               </children>
+            </VBox>
+         </content>
+      </ScrollPane>
+   </center>
+</BorderPane>

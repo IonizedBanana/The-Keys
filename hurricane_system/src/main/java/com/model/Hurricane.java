@@ -251,6 +251,41 @@ public class Hurricane {
      * anywhere. The impact area is kept, because where a storm hit still
      * matters after it passes.</p>
      */
+    /**
+     * Renames the storm. HurricaneList files storms by name, so whoever calls
+     * this also has to re-file it there (see HurricaneApplication.saveHurricane).
+     *
+     * @param name the new name; blank names are ignored
+     */
+    public void setName(String name) {
+        if (name != null && !name.isBlank()) {
+            this.name = name.trim();
+        }
+    }
+
+    /**
+     * Changes the storm's category.
+     *
+     * @param category 1 through 5; anything else is ignored
+     */
+    public void setCategory(byte category) {
+        if (category >= MIN_CATEGORY && category <= MAX_CATEGORY) {
+            this.category = category;
+        }
+    }
+
+    /**
+     * Changes the storm's status. Use {@link #endHurricane()} to end it, which
+     * also clears the predicted path.
+     *
+     * @param status the new status; null is ignored
+     */
+    public void setStatus(HurricaneStatus status) {
+        if (status != null) {
+            this.status = status;
+        }
+    }
+
     public void endHurricane() {
         this.status = HurricaneStatus.OVER;
         this.predictedPath.clear();

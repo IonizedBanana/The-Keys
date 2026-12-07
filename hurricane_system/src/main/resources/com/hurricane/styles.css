@@ -773,3 +773,248 @@
 .verify-step.done {
     -fx-text-fill: -sk-success;
 }
+
+/* ======================================================================
+ * Admin and dispatcher screens
+ * ====================================================================== */
+
+/* stat cards with a colored top edge, e.g. "Waiting 5" on the dispatch board */
+.stat-card {
+    -fx-background-color: -sk-surface;
+    -fx-background-radius: 4px;
+    -fx-border-color: -sk-border transparent transparent transparent;
+    -fx-border-width: 3px 0 0 0;
+    -fx-padding: 14px 16px;
+}
+
+.stat-card.top-info { -fx-border-color: -sk-info transparent transparent transparent; }
+.stat-card.top-warning { -fx-border-color: -sk-warning transparent transparent transparent; }
+.stat-card.top-success { -fx-border-color: -sk-success transparent transparent transparent; }
+.stat-card.top-primary { -fx-border-color: -sk-primary transparent transparent transparent; }
+.stat-card.top-danger { -fx-border-color: -sk-danger transparent transparent transparent; }
+
+.stat-value {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -sk-text;
+}
+
+/* column headings above a list of rows */
+.table-head {
+    -fx-padding: 0 0 10px 0;
+}
+
+.table-head .label {
+    -fx-text-fill: -sk-text-muted;
+    -fx-font-size: 12px;
+}
+
+/* a clickable row in a list, highlighted on hover */
+.table-row {
+    -fx-border-color: -sk-border transparent transparent transparent;
+    -fx-border-width: 1px 0 0 0;
+    -fx-padding: 12px 8px;
+    -fx-cursor: hand;
+}
+
+.table-row:hover {
+    -fx-background-color: -sk-surface-raised;
+}
+
+.row-chevron {
+    -fx-text-fill: -sk-text-muted;
+    -fx-font-size: 16px;
+}
+
+/* the five bars that show a request's urgency */
+.urgency-bar {
+    -fx-min-width: 5px;
+    -fx-pref-width: 5px;
+    -fx-max-width: 5px;
+    -fx-min-height: 14px;
+    -fx-pref-height: 14px;
+    -fx-max-height: 14px;
+    -fx-background-radius: 1px;
+}
+
+.urgency-high { -fx-background-color: -sk-danger; }
+.urgency-medium { -fx-background-color: -sk-warning; }
+.urgency-low { -fx-background-color: -sk-info; }
+.urgency-off { -fx-background-color: -sk-border; }
+
+/* "Dispatch > #SK-1047" above a detail page */
+.breadcrumb {
+    -fx-text-fill: -sk-primary;
+    -fx-font-size: 13px;
+    -fx-cursor: hand;
+}
+
+.breadcrumb-current {
+    -fx-text-fill: -sk-text-secondary;
+    -fx-font-size: 13px;
+}
+
+/* a filled red button for destructive confirmations */
+.button.danger-filled {
+    -fx-background-color: -sk-danger;
+    -fx-text-fill: white;
+}
+
+.button.danger-filled:hover {
+    -fx-background-color: derive(-sk-danger, -15%);
+}
+
+/* text-only button, like "Edit" in a table or "+ Add a path point" */
+.button.link {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: -sk-primary;
+    -fx-font-weight: normal;
+    -fx-font-size: 13px;
+    -fx-padding: 0 4px;
+    -fx-pref-height: 28px;
+    -fx-min-height: 28px;
+}
+
+.button.link:hover {
+    -fx-underline: true;
+}
+
+/* a selectable option row, like a volunteer in the assign dialog */
+.choice-row {
+    -fx-background-color: -sk-surface;
+    -fx-background-radius: 4px;
+    -fx-border-color: -sk-border;
+    -fx-border-radius: 4px;
+    -fx-padding: 10px 14px;
+    -fx-cursor: hand;
+}
+
+.choice-row:hover {
+    -fx-background-color: -sk-surface-raised;
+}
+
+.choice-row.selected {
+    -fx-background-color: -sk-primary-tint;
+    -fx-border-color: -sk-primary;
+    -fx-border-width: 1.5px;
+}
+
+.choice-row:disabled {
+    -fx-opacity: 0.45;
+}
+
+/* a removable chip, like "Charleston, SC  x" */
+.place-chip {
+    -fx-background-color: -sk-surface-raised;
+    -fx-background-radius: 3px;
+    -fx-border-color: -sk-border;
+    -fx-border-radius: 3px;
+    -fx-padding: 4px 6px 4px 10px;
+}
+
+.place-chip .button {
+    -fx-background-color: transparent;
+    -fx-text-fill: -sk-text-secondary;
+    -fx-padding: 0 4px;
+    -fx-pref-height: 20px;
+    -fx-min-height: 20px;
+    -fx-font-size: 12px;
+}
+
+.place-chip .button:hover {
+    -fx-text-fill: -sk-danger;
+}
+
+/* the box the place chips and their input sit in */
+.chip-field {
+    -fx-background-color: -sk-input;
+    -fx-background-radius: 4px;
+    -fx-border-color: -sk-border;
+    -fx-border-radius: 4px;
+    -fx-padding: 6px 8px;
+}
+
+.chip-field .text-field {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-pref-height: 28px;
+    -fx-min-height: 28px;
+}
+
+/* one row in an ordered list, like a predicted path point */
+.path-row {
+    -fx-background-color: -sk-input;
+    -fx-background-radius: 4px;
+    -fx-border-color: -sk-border;
+    -fx-border-radius: 4px;
+    -fx-padding: 4px 6px 4px 12px;
+}
+
+/* the preview of an alert as users will see it */
+.alert-preview {
+    -fx-background-color: -sk-surface-raised;
+    -fx-background-radius: 4px;
+    -fx-border-width: 0 0 0 3px;
+    -fx-padding: 14px 16px;
+}
+
+.alert-preview.level-info { -fx-border-color: -sk-info; }
+.alert-preview.level-warning { -fx-border-color: -sk-warning; }
+.alert-preview.level-urgent { -fx-border-color: -sk-danger; }
+
+/* tabs inside a page, like "Volunteer credentials 3 | Shelter capacity 2" */
+.toggle-button.page-tab {
+    -fx-background-color: transparent;
+    -fx-background-radius: 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0 0 2px 0;
+    -fx-text-fill: -sk-text-secondary;
+    -fx-font-size: 13px;
+    -fx-padding: 6px 2px;
+}
+
+.toggle-button.page-tab:selected {
+    -fx-border-color: transparent transparent -sk-primary transparent;
+    -fx-text-fill: -sk-text;
+}
+
+.page-tabs {
+    -fx-border-color: transparent transparent -sk-border transparent;
+    -fx-border-width: 0 0 1px 0;
+}
+
+/* ======================================================================
+ * Volunteer screens
+ * ====================================================================== */
+
+/* a request recommended for this volunteer */
+.list-row.recommended {
+    -fx-border-color: -sk-primary;
+}
+
+/* grey bars standing in for details a volunteer can't see yet */
+.redacted {
+    -fx-background-color: -sk-surface-raised;
+    -fx-background-radius: 3px;
+    -fx-min-height: 12px;
+    -fx-pref-height: 12px;
+    -fx-max-height: 12px;
+}
+
+/* "Recommended for you" banner on a request */
+.recommend-banner {
+    -fx-background-color: -sk-primary-tint;
+    -fx-border-color: -sk-primary;
+    -fx-border-width: 0 0 0 3px;
+    -fx-padding: 12px 16px;
+}
+
+/* the shelter picked for a party */
+.shelter-pick {
+    -fx-background-color: -sk-primary-tint;
+    -fx-background-radius: 4px;
+    -fx-border-color: -sk-primary;
+    -fx-border-radius: 4px;
+    -fx-padding: 12px 14px;
+}

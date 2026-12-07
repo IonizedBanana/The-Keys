@@ -18,6 +18,13 @@
       <HBox alignment="CENTER_LEFT" spacing="24.0">
          <children>
             <Button fx:id="homeLink" text="Home" styleClass="nav-link" onAction="#goHome" />
+            <!-- admins -->
+            <Button fx:id="hurricanesLink" text="Hurricanes" styleClass="nav-link" onAction="#goHurricanes" />
+            <Button fx:id="alertsLink" text="Alerts" styleClass="nav-link" onAction="#goAlerts" />
+            <Button fx:id="verificationsLink" text="Verifications" styleClass="nav-link" onAction="#goVerifications" />
+            <!-- dispatchers -->
+            <Button fx:id="dispatchLink" text="Dispatch" styleClass="nav-link" onAction="#goDispatch" />
+            <Button fx:id="volunteersLink" text="Volunteers" styleClass="nav-link" onAction="#goVolunteers" />
             <Button fx:id="sheltersLink" text="Shelters" styleClass="nav-link" onAction="#goShelters" />
             <Button fx:id="assignmentLink" text="My Assignment" styleClass="nav-link" onAction="#goAssignment" />
             <Button fx:id="requestsLink" text="My Requests" styleClass="nav-link" onAction="#goRequests" />
@@ -28,6 +35,7 @@
          <children>
             <Label fx:id="stormTag" styleClass="tag, tag-warning" />
             <Button fx:id="newRequestButton" text="New Request" styleClass="small" onAction="#goNewRequest" />
+            <Button fx:id="sendAlertButton" text="Send Alert" styleClass="small" onAction="#goAlerts" />
             <!-- avatar and name open Account Settings, where Log Out lives -->
             <Button fx:id="accountLink" styleClass="nav-link" onAction="#goAccount">
                <graphic>

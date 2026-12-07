@@ -1,189 +1,262 @@
 package com.controllers;
 
-import java.io.File;
-import java.time.LocalDate;
+import java.io.IOException;
+import java.text.SimpleDateFormat;
+import java.time.YearMonth;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Date;
 
-import com.model.users.*;
-import com.model.*;
+import com.hurricane.App;
+import com.hurricane.Const;
+import com.model.Credential;
+import com.model.HurricaneApplication;
+import com.model.ResponseType;
+import com.model.users.User;
+import com.model.users.Volunteer;
 
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
-import javafx.scene.control.*;
-import javafx.scene.layout.*;
-import javafx.stage.FileChooser;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.VBox;
+
 /**
- * 
- * VolunteerProfileController
- * @author LoganH627
+ * Controls the Volunteer Profile: availability, fields of expertise, and
+ * credentials for an admin to verify. Every change is saved right away.
  */
 public class VolunteerProfileController {
-    @FXML private Label avatarInitialsLabel, profileNameLabel, profileMetaLabel;
-    @FXML private Button uploadProofButton;
-    @FXML private ToggleButton availableToggle;
-    @FXML private ToggleButton expTravel, expResource, expAssistance, expMedical;
-    @FXML private VBox credentialsListVBox;
-    @FXML private ComboBox<String> credentialTypeCombo;
-    @FXML private DatePicker expirationField;
-    @FXML private TextField issuedByField;
-    @FXML private NavController navController;
 
-    private File selectedProofFile;
+    private static final String[] CREDENTIAL_TYPES = {
+        "Medical license", "CPR / First Aid", "Driver's license", "EMT certification", "Commercial driver's license", "Other"
+    };
+
+    /** Injected from the fx:include with fx:id="nav". */
+    @FXML
+    private NavController navController;
 
     @FXML
-    public void initialize() {
-        if(navController != null) {
-            navController.setActive(NavController.Page.ACCOUNT);
-        }
-        User user = HurricaneApplication.getInstance().getCurrentUser();
-        if (user != null) {
-            String first = user.getFirstName() != null ? user.getFirstName() : "Volunteer";
-            String last = user.getFirstName() != null ? user.getLastName() : "";
-            String initials = (first.isEmpty() ? "" : first.substring(0, 1)) + (last.isEmpty() ? "" : last.substring(0, 1));
-            if (avatarInitialsLabel != null) avatarInitialsLabel.setText(initials.toUpperCase());
-            if (profileNameLabel != null) profileNameLabel.setText((first + " " + last).trim());
-            if (profileMetaLabel != null) {
-                String handle = user.getUsername() != null ? "@" + user.getUsername() + " . " : "";
-                String loc = user.getAddress() != null ? user.getAddress().toString() : "Charleston, SC";
-                profileMetaLabel.setText(handle + loc);
-            }
-        }
-        Volunteer volunteer = getCurrentVolunteer();
-        if (volunteer != null) {
-            if (availableToggle != null) {
-                availableToggle.setSelected(volunteer.getIsAvailible());
-                availableToggle.setText(volunteer.getIsAvailible() ? "Available" : "Unavailable");    
-            }
-            ArrayList<ResponseType> expertise = volunteer.getFieldsOfExpertise();
-            if (expertise != null) {
-                expTravel.setSelected(expertise.contains(ResponseType.TRAVEL));
-                expResource.setSelected(expertise.contains(ResponseType.RESOURCE));
-                expAssistance.setSelected(expertise.contains(ResponseType.ASSISTANCE));
-                expMedical.setSelected(expertise.contains(ResponseType.MEDICAL));
-            }
-        }
-        credentialTypeCombo.getItems().addAll("Medical license", "CPR / First Aid", "Driver's license", "EMT Certification");
-        credentialTypeCombo.getSelectionModel().selectFirst();
-        
-        java.time.format.DateTimeFormatter mmYyyyFmt = java.time.format.DateTimeFormatter.ofPattern("MM/yyyy");
-        expirationField.setConverter(new javafx.util.StringConverter<LocalDate>() {
-            @Override
-            public String toString(LocalDate date) {
-                return date != null ? date.format(mmYyyyFmt) : "";
-            }
-            @Override
-            public LocalDate fromString(String text) {
-                if (text == null || text.trim().isEmpty()) return null;
-                return java.time.YearMonth.parse(text.trim(), mmYyyyFmt).atDay(1);
-            }
-        });
+    private Label avatarLabel;
 
-        Volunteer latestVolunteer = volunteer;
-        if (volunteer != null) {
-            User listUser = UserList.getInstance().getUser(volunteer.getUsername());
-            if (listUser instanceof Volunteer) {
-                latestVolunteer = (Volunteer) listUser;
-            }
-        }
-        if (latestVolunteer != null && latestVolunteer.getCredentials() != null) {
-            for (Credential cred : latestVolunteer.getCredentials()) {
-                String exp = cred.getExpirationDate() != null ? new java.text.SimpleDateFormat("MM/yyyy").format(cred.getExpirationDate()) : "";
-                addCredentialRow(cred.getType(), cred.getIssuer(), exp, false, cred.isVerified());
-            }
-        }
-    }
     @FXML
-    private void handleAvailabilityToggle() {
-        Volunteer volunteer = getCurrentVolunteer();
-        if (volunteer != null && availableToggle != null) {
-            volunteer.setAvailible(availableToggle.isSelected());
-            availableToggle.setText(availableToggle.isSelected() ? "Available" : "Unavailable");
-        }
-    }
+    private Label nameLabel;
+
     @FXML
-    private void handleExpertiseChange() {
-        Volunteer volunteer = getCurrentVolunteer();
-        if (volunteer == null) return;
-        ArrayList<ResponseType> updated = volunteer.getFieldsOfExpertise();
-        if (updated == null) return;
-        updated.clear();
-        if (expTravel.isSelected()) updated.add(ResponseType.TRAVEL);
-        if (expResource.isSelected()) updated.add(ResponseType.RESOURCE);
-        if (expAssistance.isSelected()) updated.add(ResponseType.ASSISTANCE);
-        if (expMedical.isSelected()) updated.add(ResponseType.MEDICAL);
-    }
+    private Label metaLabel;
+
     @FXML
-    private void handleSubmitCredential() {
-        String type = credentialTypeCombo.getValue();
-        if (type == null || type.isBlank()) {
-            type = "Drivers License";
-        }
-        String issuer = (issuedByField.getText() != null && !issuedByField.getText().trim().isEmpty()) ? issuedByField.getText().trim() : 
-            "Verified Issuer";
-        java.time.format.DateTimeFormatter mmYyyyFmt = java.time.format.DateTimeFormatter.ofPattern("MM/yyyy");
-        String expiryText = (expirationField.getEditor() != null && !expirationField.getEditor().getText().trim().isEmpty()) ? 
-        expirationField.getEditor().getText().trim() : (expirationField.getValue() != null ? expirationField.getValue().format(mmYyyyFmt) : "");
-        if (type == null || issuer.isEmpty() || expiryText.isEmpty()) return;
-        LocalDate localExp;
-        try {
-            localExp = java.time.YearMonth.parse(expiryText, mmYyyyFmt).atDay(1);
-        } catch (Exception e) {
-            expirationField.getEditor().setStyle("-fx-border-color: red;");
+    private HBox identityBanner;
+
+    @FXML
+    private Label identityIcon;
+
+    @FXML
+    private Label identityText;
+
+    @FXML
+    private ToggleButton availableToggle;
+
+    @FXML
+    private ToggleButton travelChip;
+
+    @FXML
+    private ToggleButton resourceChip;
+
+    @FXML
+    private ToggleButton assistanceChip;
+
+    @FXML
+    private ToggleButton medicalChip;
+
+    @FXML
+    private Label messageLabel;
+
+    @FXML
+    private VBox credentialList;
+
+    @FXML
+    private ComboBox<String> typeBox;
+
+    @FXML
+    private TextField issuerField;
+
+    @FXML
+    private TextField expirationField;
+
+    @FXML
+    private Label errorLabel;
+
+    @FXML
+    private void initialize() {
+        navController.setActive(NavController.Page.ACCOUNT);
+        Ui.show(messageLabel, false);
+        typeBox.getItems().setAll(CREDENTIAL_TYPES);
+        typeBox.getSelectionModel().selectFirst();
+        issuerField.textProperty().addListener((obs, old, text) -> issuerField.setStyle(Const.NORMAL_STYLE));
+        expirationField.textProperty().addListener((obs, old, text) -> expirationField.setStyle(Const.NORMAL_STYLE));
+
+        Volunteer me = me();
+        if (me == null) {
             return;
         }
-        expirationField.getEditor().setStyle("");
-        boolean hasProof = (selectedProofFile != null);
-        Date expDate = Date.from(localExp.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant());
-        Volunteer volunteer = getCurrentVolunteer();
-        if (volunteer != null) {
-            Credential newCred = new Credential(type, issuer, expDate, false);
-            volunteer.getCredentials().add(newCred);
-            User listUser = UserList.getInstance().getUser(volunteer.getUsername());
-            if (listUser instanceof Volunteer && listUser != volunteer) {
-                ((Volunteer) listUser).getCredentials().add(newCred);
-            }
-            UserList.getInstance().save();
-        }
-        addCredentialRow(type, issuer, localExp.format(mmYyyyFmt), hasProof, false);
+        avatarLabel.setText(NavController.initials(me));
+        nameLabel.setText(me.getFirstName() + " " + me.getLastName());
+        metaLabel.setText("@" + me.getUsername()
+                + (me.getAddress() == null ? "" : "  ·  " + me.getAddress().getCity() + ", " + me.getAddress().getState()));
 
-        issuedByField.clear();  
-        expirationField.setValue(null);
-        if (expirationField.getEditor() != null) expirationField.getEditor().clear();
-        selectedProofFile = null;
-        if (uploadProofButton != null) {
-            uploadProofButton.setText("+ Upload proof");
+        boolean checked = me.getIdentityVerified();
+        identityBanner.getStyleClass().add(checked ? "alert-info" : "alert-warning");
+        identityIcon.setText(checked ? "✓" : "…");
+        identityIcon.getStyleClass().add(checked ? "feature-check" : "text-warning");
+        identityText.setText(checked ? "Identity verified and background checked"
+                : "Identity check pending. An admin will confirm who you are soon.");
+
+        showAvailability();
+        ArrayList<ResponseType> fields = me.getFieldsOfExpertise();
+        for (ToggleButton chip : chips()) {
+            chip.setSelected(fields != null && fields.contains(ResponseType.valueOf((String) chip.getUserData())));
         }
+        showCredentials();
     }
-    @FXML 
-    private void handleUploadProof(){
-        FileChooser chooser = new FileChooser();
-        chooser.setTitle("Select Credential Proof");
-        selectedProofFile = chooser.showOpenDialog(issuedByField.getScene().getWindow());
-        if (selectedProofFile != null && uploadProofButton != null) {
-            uploadProofButton.setText("checkMark " + selectedProofFile.getName());
-        }
-    }
-    private void addCredentialRow(String type, String issuer, String expiry, boolean hasProof, boolean isVerified) {
-        HBox row = new HBox(12);
-        row.getStyleClass().add("list-row");
-        row.setAlignment(Pos.CENTER_LEFT);
-        VBox info = new VBox(2);
-        HBox.setHgrow(info, Priority.ALWAYS);
-        Label title = new Label(type);
-        title.getStyleClass().add("h3");
-        String expText = (expiry != null && !expiry.isEmpty()) ? " . Expires " + expiry : "";
-        String proofText = hasProof ? " . Proof attached" : "";
-        Label sub = new Label(issuer + expText + proofText);
-        sub.getStyleClass().add("text-muted");
-        info.getChildren().addAll(title, sub);
-        Label statusBadge = new Label(isVerified ? "VERIFIED" : "PENDING REVIEW");
-        statusBadge.getStyleClass().add(isVerified ? "tag-success" : "tag-warning");
-        row.getChildren().addAll(info, statusBadge);
-        credentialsListVBox.getChildren().add(row);
-    }
-    private Volunteer getCurrentVolunteer() {
+
+    private static Volunteer me() {
         User user = HurricaneApplication.getInstance().getCurrentUser();
-        return (user instanceof Volunteer) ? (Volunteer) user : null;
+        return user instanceof Volunteer ? (Volunteer) user : null;
+    }
+
+    private ToggleButton[] chips() {
+        return new ToggleButton[] { travelChip, resourceChip, assistanceChip, medicalChip };
+    }
+
+    private void showAvailability() {
+        boolean available = me().getIsAvailible();
+        availableToggle.setSelected(available);
+        availableToggle.setText(available ? "Available" : "Off shift");
+    }
+
+    @FXML
+    private void toggleAvailable() {
+        boolean ok = HurricaneApplication.getInstance().setAvailable(availableToggle.isSelected());
+        showAvailability();
+        showMessage(ok ? (availableToggle.isSelected() ? "✓  You're available. Dispatchers can send you requests."
+                : "✓  You're off shift. You won't get new requests.") : "Couldn't save. Try again.", ok);
+    }
+
+    @FXML
+    private void changeExpertise() {
+        ArrayList<ResponseType> fields = new ArrayList<ResponseType>();
+        for (ToggleButton chip : chips()) {
+            if (chip.isSelected()) {
+                fields.add(ResponseType.valueOf((String) chip.getUserData()));
+            }
+        }
+        boolean ok = HurricaneApplication.getInstance().setExpertise(fields);
+        if (!ok) {
+            // put the chips back how they were saved
+            for (ToggleButton chip : chips()) {
+                chip.setSelected(me().getFieldsOfExpertise().contains(ResponseType.valueOf((String) chip.getUserData())));
+            }
+        }
+        showMessage(ok ? "✓  Fields of expertise saved." : "Couldn't save. Try again.", ok);
+    }
+
+    // ------------------------------------------------------------- credentials
+
+    private void showCredentials() {
+        credentialList.getChildren().clear();
+        ArrayList<Credential> credentials = me().getCredentials();
+        if (credentials == null || credentials.isEmpty()) {
+            Label none = new Label("No credentials yet. Add one below and an admin will verify it.");
+            none.getStyleClass().add("text-secondary");
+            none.setWrapText(true);
+            credentialList.getChildren().add(none);
+            return;
+        }
+        for (Credential credential : credentials) {
+            Label type = new Label(credential.getType());
+            String expires = credential.getExpirationDate() == null ? "No expiration"
+                    : "Expires " + new SimpleDateFormat("MMM yyyy").format(credential.getExpirationDate());
+            Label details = new Label(credential.getIssuer() + "  ·  " + expires);
+            details.getStyleClass().add("caption");
+            VBox text = new VBox(2, type, details);
+            HBox.setHgrow(text, Priority.ALWAYS);
+
+            boolean expired = credential.getExpirationDate() != null && credential.getExpirationDate().before(new Date());
+            Label tag = expired ? Ui.tag("Expired", "tag-danger")
+                    : credential.isVerified() ? Ui.tag("Verified", "tag-success") : Ui.tag("Pending review", "tag-warning");
+            HBox row = new HBox(12, text, tag);
+            row.getStyleClass().add("divided-row");
+            row.setAlignment(Pos.CENTER_LEFT);
+            credentialList.getChildren().add(row);
+        }
+    }
+
+    @FXML
+    private void submitCredential() {
+        errorLabel.setText("");
+        String type = typeBox.getValue();
+        String issuer = issuerField.getText().trim();
+        if (issuer.isEmpty()) {
+            issuerField.setStyle(Const.ERROR_STYLE);
+            errorLabel.setText("Enter who issued it, like American Red Cross.");
+            return;
+        }
+        YearMonth month = parseMonth(expirationField.getText());
+        if (month == null) {
+            expirationField.setStyle(Const.ERROR_STYLE);
+            errorLabel.setText("Enter the expiration date as MM / YYYY, like 03 / 2027.");
+            return;
+        }
+        if (month.isBefore(YearMonth.now())) {
+            expirationField.setStyle(Const.ERROR_STYLE);
+            errorLabel.setText("That credential has already expired.");
+            return;
+        }
+        // valid through the end of the month it expires
+        Date expiration = Date.from(month.atEndOfMonth().atStartOfDay(ZoneId.systemDefault()).toInstant());
+        if (!HurricaneApplication.getInstance().submitCredential(type, issuer, expiration)) {
+            errorLabel.setText("Couldn't save the credential. Try again.");
+            return;
+        }
+        issuerField.clear();
+        expirationField.clear();
+        typeBox.getSelectionModel().selectFirst();
+        showCredentials();
+        showMessage("✓  " + type + " submitted. An admin will verify it.", true);
+    }
+
+    /** Reads "03/2027", "3 / 2027" or "03-2027". */
+    private static YearMonth parseMonth(String text) {
+        String[] parts = text.trim().split("\\s*[/\\-]\\s*");
+        if (parts.length != 2) {
+            return null;
+        }
+        try {
+            int month = Integer.parseInt(parts[0]);
+            int year = Integer.parseInt(parts[1]);
+            if (month < 1 || month > 12 || year < 2000 || year > 2100) {
+                return null;
+            }
+            return YearMonth.of(year, month);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    @FXML
+    private void logout() throws IOException {
+        HurricaneApplication.getInstance().logout();
+        App.setRoot("landing");
+    }
+
+    private void showMessage(String text, boolean ok) {
+        messageLabel.setText(text);
+        messageLabel.getStyleClass().removeAll("text-primary", "error-label");
+        messageLabel.getStyleClass().add(ok ? "text-primary" : "error-label");
+        Ui.show(messageLabel, true);
     }
 }

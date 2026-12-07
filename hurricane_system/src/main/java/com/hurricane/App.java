@@ -30,6 +30,19 @@ public class App extends Application {
         scene.setRoot(loadFXML(fxml));
     }
 
+    /**
+     * Switches to a screen and returns its controller, so the caller can hand
+     * it data (like which request to show).
+     *
+     * @param fxml the screen's fxml name, without ".fxml"
+     * @return the screen's controller
+     */
+    public static <T> T setRootAndGetController(String fxml) throws IOException {
+        FXMLLoader fxmlLoader = new FXMLLoader(App.class.getResource(fxml + ".fxml"));
+        scene.setRoot(fxmlLoader.load());
+        return fxmlLoader.getController();
+    }
+
     private static Parent loadFXML(String fxml) throws IOException {
         FXMLLoader fxmlLoader = new FXMLLoader(App.class.getResource(fxml + ".fxml"));
         return fxmlLoader.load();

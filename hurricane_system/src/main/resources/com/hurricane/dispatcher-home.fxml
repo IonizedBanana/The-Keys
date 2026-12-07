@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.layout.BorderPane?>
@@ -9,9 +9,8 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<!-- Placeholder home for dispatchers until their real screens are built -->
-
-<BorderPane xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.controllers.DispatcherHomeController">
+<!-- Dispatch board: every request by urgency, and who's free to take one -->
+<BorderPane xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.controllers.DispatcherHomeController">
    <top>
       <fx:include fx:id="nav" source="nav.fxml" />
    </top>
@@ -25,64 +24,50 @@
                <children>
                   <VBox spacing="6.0">
                      <children>
-                        <HBox alignment="CENTER_LEFT" spacing="12.0">
-                           <children>
-                              <Label fx:id="greetingLabel" styleClass="h1" />
-                              <Label styleClass="tag, tag-info" text="DISPATCHER" />
-                           </children>
-                        </HBox>
-                        <Label styleClass="text-secondary" text="Here's where requests stand right now." />
+                        <Label text="Dispatch" styleClass="h1" />
+                        <Label fx:id="subtitleLabel" styleClass="text-secondary" />
                      </children>
                   </VBox>
 
-                  <!-- filled in by RoleHomeController -->
+                  <!-- filled in by the controller -->
                   <HBox fx:id="statsRow" spacing="12.0" />
 
-                  <VBox spacing="12.0">
+                  <HBox spacing="20.0" alignment="TOP_LEFT">
                      <children>
-                        <Label styleClass="h2" text="Your tools" />
-                        <HBox spacing="20.0">
+                        <VBox spacing="4.0" styleClass="card" HBox.hgrow="ALWAYS" prefWidth="0.0">
                            <children>
-                              <VBox prefWidth="0.0" spacing="10.0" styleClass="card" HBox.hgrow="ALWAYS">
+                              <HBox alignment="CENTER_LEFT">
                                  <children>
-                                    <HBox alignment="CENTER_LEFT">
-                                       <children>
-                                          <Label styleClass="h3" text="Dispatch Board" />
-                                          <Region HBox.hgrow="ALWAYS" />
-                                          <Button fx:id="boardButton" mnemonicParsing="false" onAction="#switchToBoard" text="Go" />
-                                       </children>
-                                    </HBox>
-                                    <Label styleClass="text-secondary" text="See every open request sorted by urgency, and who is handling it." wrapText="true" />
+                                    <Label fx:id="listTitle" text="Open requests" styleClass="h3" />
+                                    <Region HBox.hgrow="ALWAYS" />
+                                    <CheckBox fx:id="showCompleted" text="Show completed" onAction="#refresh" />
                                  </children>
-                              </VBox>
-                              <VBox prefWidth="0.0" spacing="10.0" styleClass="card" HBox.hgrow="ALWAYS">
-                                 <children>
-                                    <HBox alignment="CENTER_LEFT">
-                                       <children>
-                                          <Label styleClass="h3" text="Assign Volunteers" />
-                                          <Region HBox.hgrow="ALWAYS" />
-                                          <Button fx:id="boardButton1" mnemonicParsing="false" onAction="#switchToBoard" text="Go" />
-                                       </children>
-                                    </HBox>
-                                    <Label styleClass="text-secondary" text="Match a request to a nearby volunteer on shift with the right expertise." wrapText="true" />
-                                 </children>
-                              </VBox>
-                              <VBox prefWidth="0.0" spacing="10.0" styleClass="card" HBox.hgrow="ALWAYS">
-                                 <children>
-                                    <HBox alignment="CENTER_LEFT">
-                                       <children>
-                                          <Label styleClass="h3" text="Request More Info" />
-                                          <Region HBox.hgrow="ALWAYS" />
-                                          <Button fx:id="boardButton2" mnemonicParsing="false" onAction="#switchToBoard" text="Go" />
-                                       </children>
-                                    </HBox>
-                                    <Label styleClass="text-secondary" text="Ask the requester for details before sending help, and close out finished requests." wrapText="true" />
-                                 </children>
-                              </VBox>
+                                 <padding>
+                                    <Insets bottom="12.0" />
+                                 </padding>
+                              </HBox>
+                              <HBox fx:id="tableHead" styleClass="table-head" spacing="12.0" />
+                              <VBox fx:id="requestList" />
                            </children>
-                        </HBox>
+                        </VBox>
+
+                        <VBox spacing="4.0" styleClass="card" prefWidth="300.0" minWidth="260.0" maxHeight="-Infinity">
+                           <children>
+                              <HBox alignment="CENTER_LEFT">
+                                 <children>
+                                    <Label text="Volunteers" styleClass="h3" />
+                                    <Region HBox.hgrow="ALWAYS" />
+                                    <Label fx:id="volunteerCount" styleClass="caption" />
+                                 </children>
+                                 <padding>
+                                    <Insets bottom="8.0" />
+                                 </padding>
+                              </HBox>
+                              <VBox fx:id="volunteerList" />
+                           </children>
+                        </VBox>
                      </children>
-                  </VBox>
+                  </HBox>
                </children>
             </VBox>
          </content>

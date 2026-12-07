@@ -727,6 +727,615 @@ public class HurricaneApplication {
         return false;
     }
 
+    /**
+     * Gets every hurricane: storms that aren't over first, then by category.
+     *
+     * @return the hurricanes
+     */
+    public ArrayList<Hurricane> getHurricanes() {
+        ArrayList<Hurricane> storms = new ArrayList<Hurricane>(HurricaneList.getInstance().getHurricaneList().values());
+        storms.sort((a, b) -> {
+            boolean aOver = a.getStatus() == HurricaneStatus.OVER;
+            if (aOver != (b.getStatus() == HurricaneStatus.OVER)) {
+                return aOver ? 1 : -1;
+            }
+            return b.getCategory() - a.getCategory();
+        });
+        return storms;
+    }
+
+    /**
+     * Saves a new or edited hurricane. HurricaneList files storms by name, so
+     * a renamed storm is re-filed under its new name.
+     *
+     * @param hurricane the storm
+     * @param oldName   its name before editing, or null for a new storm
+     * @return true if saved; false if not an admin, the storm isn't valid,
+     *         another storm already has the name, or saving failed
+     */
+    public boolean saveHurricane(Hurricane hurricane, String oldName) {
+        if (!isType(UserType.ADMIN) || hurricane == null || !hurricane.isValid()) {
+            return false;
+        }
+        HashMap<String, Hurricane> storms = HurricaneList.getInstance().getHurricaneList();
+        Hurricane sameName = storms.get(hurricane.getName());
+        if (sameName != null && sameName != hurricane) {
+            return false;
+        }
+        if (oldName != null && !oldName.equals(hurricane.getName())) {
+            storms.remove(oldName);
+        }
+        storms.put(hurricane.getName(), hurricane);
+        return HurricaneList.getInstance().save();
+    }
+
+    /**
+     * Counts users whose home is in one of the given places (same city and
+     * state). This is what alerts and the admin screens use for "about N users";
+     * it doesn't call the map api, so it works offline.
+     *
+     * @param places the cities to check
+     * @return how many users live in them
+     */
+    public int countUsersIn(ArrayList<Address> places) {
+        int count = 0;
+        for (User user : UserList.getInstance().getUserList().values()) {
+            if (user != null && livesIn(user, places)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    /**
+     * Counts users who live where a storm that isn't over is, has been, or is headed.
+     *
+     * @return how many users are in affected areas
+     */
+    public int countUsersAffected() {
+        ArrayList<Address> places = new ArrayList<Address>();
+        for (Hurricane storm : HurricaneList.getInstance().getHurricaneList().values()) {
+            if (storm.getStatus() != HurricaneStatus.OVER) {
+                places.addAll(stormPlaces(storm));
+            }
+        }
+        return countUsersIn(places);
+    }
+
+    /**
+     * Every place a storm touches: where it is, where it's been, and where it's going.
+     *
+     * @param storm the storm
+     * @return its places, without nulls
+     */
+    public ArrayList<Address> stormPlaces(Hurricane storm) {
+        ArrayList<Address> places = new ArrayList<Address>();
+        if (storm.getCurrentAddress() != null) {
+            places.add(storm.getCurrentAddress());
+        }
+        places.addAll(storm.getPredictedPath());
+        places.addAll(storm.getImpactArea());
+        return places;
+    }
+
+    /**
+     * Sends an alert from the logged in admin to everyone who lives in one of
+     * the affected places, and saves it.
+     *
+     * <p>Admin.sendAlert filters with the map api, which throws when there's no
+     * api key, so this matches users by city and state instead.</p>
+     *
+     * @param places  the affected cities
+     * @param message the alert text; its first line is shown as the title
+     * @return how many users got it, or -1 if it couldn't be sent
+     */
+    public int sendAlert(ArrayList<Address> places, String message) {
+        if (!isType(UserType.ADMIN) || places == null || places.isEmpty() || isBlank(message)) {
+            return -1;
+        }
+        Alert alert = new Alert(new ArrayList<Address>(places), message.trim(), currentUser.getUsername(),
+                new java.util.Date());
+        ArrayList<User> reached = new ArrayList<User>();
+        for (User user : UserList.getInstance().getUserList().values()) {
+            if (user != null && livesIn(user, places)) {
+                deliver(user, alert);
+                reached.add(user);
+            }
+        }
+        // the admin keeps a copy, so "Recently sent" works even when nobody lived there
+        if (!reached.contains(currentUser)) {
+            deliver(currentUser, alert);
+        }
+        if (!UserList.getInstance().save()) {
+            for (User user : UserList.getInstance().getUserList().values()) {
+                if (user != null && user.getReceivedAlerts() != null) {
+                    user.getReceivedAlerts().remove(alert);
+                }
+            }
+            return -1;
+        }
+        return reached.size();
+    }
+
+    /**
+     * Gets the alerts admins have sent, newest first, one per alert (every
+     * user who got an alert holds their own copy of it).
+     *
+     * @return the sent alerts
+     */
+    public ArrayList<Alert> getSentAlerts() {
+        HashMap<String, Alert> unique = new HashMap<String, Alert>();
+        for (User user : UserList.getInstance().getUserList().values()) {
+            if (user == null || user.getReceivedAlerts() == null) {
+                continue;
+            }
+            for (Alert alert : user.getReceivedAlerts()) {
+                User sender = alert.getIssuedBy() == null ? null : UserList.getInstance().getUser(alert.getIssuedBy());
+                if (sender instanceof Admin) {
+                    unique.putIfAbsent(alertKey(alert), alert);
+                }
+            }
+        }
+        ArrayList<Alert> alerts = new ArrayList<Alert>(unique.values());
+        alerts.sort((a, b) -> compareNewestFirst(a, b));
+        return alerts;
+    }
+
+    /**
+     * Gets the alerts and messages the logged in user has received, newest first.
+     *
+     * @return their alerts, empty if none
+     */
+    public ArrayList<Alert> getMyAlerts() {
+        ArrayList<Alert> alerts = new ArrayList<Alert>();
+        if (currentUser == null || currentUser.getReceivedAlerts() == null) {
+            return alerts;
+        }
+        alerts.addAll(currentUser.getReceivedAlerts());
+        // admins keep a copy of what they sent; that isn't something they "received"
+        alerts.removeIf(alert -> currentUser.getUsername().equals(alert.getIssuedBy()));
+        alerts.sort((a, b) -> compareNewestFirst(a, b));
+        return alerts;
+    }
+
+    /**
+     * Gets every volunteer, by name.
+     *
+     * @return the volunteers
+     */
+    public ArrayList<Volunteer> getVolunteers() {
+        ArrayList<Volunteer> volunteers = new ArrayList<Volunteer>();
+        for (User user : UserList.getInstance().getUserList().values()) {
+            if (user instanceof Volunteer) {
+                volunteers.add((Volunteer) user);
+            }
+        }
+        volunteers.sort((a, b) -> (a.getFirstName() + a.getLastName()).compareToIgnoreCase(b.getFirstName() + b.getLastName()));
+        return volunteers;
+    }
+
+    /**
+     * Verifies a volunteer's credential, for the logged in admin.
+     *
+     * @param credential the credential
+     * @return true if it was verified and saved
+     */
+    public boolean verifyCredential(Credential credential) {
+        if (!isType(UserType.ADMIN) || credential == null) {
+            return false;
+        }
+        ((Admin) currentUser).verifyCredential(credential);
+        if (!UserList.getInstance().save()) {
+            credential.setVerified(false);
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Rejects a volunteer's credential, for the logged in admin. It's removed,
+     * so the volunteer can submit a corrected one.
+     *
+     * @param volunteer  whose credential it is
+     * @param credential the credential
+     * @return true if it was removed and saved
+     */
+    public boolean rejectCredential(Volunteer volunteer, Credential credential) {
+        if (!isType(UserType.ADMIN) || volunteer == null || volunteer.getCredentials() == null) {
+            return false;
+        }
+        int index = volunteer.getCredentials().indexOf(credential);
+        if (index < 0) {
+            return false;
+        }
+        volunteer.getCredentials().remove(index);
+        if (!UserList.getInstance().save()) {
+            volunteer.getCredentials().add(index, credential);
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Marks a volunteer's identity as checked, for the logged in admin.
+     *
+     * @param volunteer the volunteer
+     * @return true if it was saved
+     */
+    public boolean verifyIdentity(Volunteer volunteer) {
+        if (!isType(UserType.ADMIN) || volunteer == null) {
+            return false;
+        }
+        volunteer.setIdentityVerified(true);
+        if (!UserList.getInstance().save()) {
+            volunteer.setIdentityVerified(false);
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Assigns a volunteer to a request, for the logged in dispatcher, and lets
+     * the volunteer and the person who asked know.
+     *
+     * <p>Doesn't use Dispatcher.respondToRequest, since its notifications are
+     * filtered through the map api, which throws without an api key.</p>
+     *
+     * @param request   the request
+     * @param volunteer an available volunteer who isn't already on a request
+     * @return true if assigned and saved
+     */
+    public boolean dispatchVolunteer(Request request, Volunteer volunteer) {
+        if (!isType(UserType.DISPATCHER) || request == null || volunteer == null
+                || request.getStatus() == ResponseStatus.COMPLETE
+                || !volunteer.getIsAvailible() || volunteer.getAssignedRequest() != null
+                || getAssignedVolunteer(request) != null) {
+            return false;
+        }
+        ResponseStatus oldStatus = request.getStatus();
+        volunteer.setAssignedRequest(request);
+        volunteer.setAvailible(false);
+        request.updateStatus(ResponseStatus.ASSIGNED);
+
+        String what = firstLine(request.getDescription());
+        Alert toVolunteer = message("You've been assigned a request: " + what, volunteer);
+        deliver(volunteer, toVolunteer);
+        User requester = request.getRequesteeUser();
+        Alert toRequester = requester == null ? null
+                : message("Help is coming: " + volunteer.getFirstName() + " " + volunteer.getLastName()
+                        + " is on your request (" + what + ").", requester);
+        if (toRequester != null) {
+            deliver(requester, toRequester);
+        }
+
+        if (!saveData()) {
+            volunteer.setAssignedRequest(null);
+            volunteer.setAvailible(true);
+            request.updateStatus(oldStatus);
+            volunteer.getReceivedAlerts().remove(toVolunteer);
+            if (toRequester != null) {
+                requester.getReceivedAlerts().remove(toRequester);
+            }
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Asks the person who made a request for more information, for the logged
+     * in dispatcher. The request moves to "More Info Needed" and the question
+     * shows up on their home screen.
+     *
+     * @param request  the request
+     * @param question what to ask
+     * @return true if sent and saved; false if the requester has no account
+     */
+    public boolean requestMoreInfo(Request request, String question) {
+        User requester = request == null ? null : request.getRequesteeUser();
+        if (!isType(UserType.DISPATCHER) || requester == null || isBlank(question)
+                || request.getStatus() == ResponseStatus.COMPLETE) {
+            return false;
+        }
+        ResponseStatus oldStatus = request.getStatus();
+        Alert alert = message("A dispatcher has a question about your request (" + firstLine(request.getDescription())
+                + "):\n" + question.trim(), requester);
+        deliver(requester, alert);
+        request.updateStatus(ResponseStatus.MORE_INFO_NEEDED);
+        if (!saveData()) {
+            requester.getReceivedAlerts().remove(alert);
+            request.updateStatus(oldStatus);
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Changes a request's status, for the logged in dispatcher. Completing it
+     * also frees the volunteer who had it.
+     *
+     * @param request the request
+     * @param status  the new status
+     * @return true if changed and saved
+     */
+    public boolean updateRequestStatus(Request request, ResponseStatus status) {
+        if (!isType(UserType.DISPATCHER) || request == null || status == null) {
+            return false;
+        }
+        if (status == ResponseStatus.COMPLETE) {
+            return finishRequest(request);
+        }
+        ResponseStatus oldStatus = request.getStatus();
+        ((Dispatcher) currentUser).updateRequest(request, status);
+        if (!saveData()) {
+            request.updateStatus(oldStatus);
+            return false;
+        }
+        return true;
+    }
+
+    // ---------------------------------------------------------------- volunteers
+
+    /**
+     * Gets the logged in volunteer's current request.
+     *
+     * <p>A volunteer loaded from user.json holds its own copy of the request, so
+     * this looks up the live one in the request list (the one status changes
+     * should go to). If that request has been completed since, the volunteer is
+     * freed for the next one.</p>
+     *
+     * @return the request, or null if they aren't on one
+     */
+    public Request getMyAssignment() {
+        if (!isType(UserType.VOLUNTEER)) {
+            return null;
+        }
+        Volunteer volunteer = (Volunteer) currentUser;
+        Request held = volunteer.getAssignedRequest();
+        if (held == null || held.getId() == null) {
+            return null;
+        }
+        Request live = RequestList.getInstance().getRequest(held.getId());
+        if (live == null || live.getStatus() == ResponseStatus.COMPLETE) {
+            volunteer.setAssignedRequest(null);
+            volunteer.setAvailible(true);
+            UserList.getInstance().save();
+            return null;
+        }
+        if (live != held) {
+            volunteer.setAssignedRequest(live);
+        }
+        return live;
+    }
+
+    /**
+     * Explains why the logged in volunteer can't accept a request.
+     *
+     * @param request the request
+     * @return the reason, or null if they can accept it
+     */
+    public String whyCantAccept(Request request) {
+        if (!isType(UserType.VOLUNTEER) || request == null) {
+            return "Only volunteers can accept requests.";
+        }
+        if (request.getStatus() == ResponseStatus.COMPLETE) {
+            return "This request is already complete.";
+        }
+        Volunteer taker = getAssignedVolunteer(request);
+        if (taker == currentUser) {
+            return "You're already on this request.";
+        }
+        if (taker != null) {
+            return taker.getFirstName() + " " + initial(taker.getLastName()) + " is already on this request.";
+        }
+        if (getMyAssignment() != null) {
+            return "Finish or release your current request first.";
+        }
+        if (!((Volunteer) currentUser).getIsAvailible()) {
+            return "Turn on Available to accept requests.";
+        }
+        return null;
+    }
+
+    /**
+     * Accepts a request for the logged in volunteer, and tells the person who
+     * asked that help is coming.
+     *
+     * @param request the request
+     * @return true if accepted and saved
+     */
+    public boolean acceptRequest(Request request) {
+        if (whyCantAccept(request) != null) {
+            return false;
+        }
+        Volunteer volunteer = (Volunteer) currentUser;
+        ResponseStatus oldStatus = request.getStatus();
+        volunteer.setAssignedRequest(request);
+        volunteer.setAvailible(false);
+        request.updateStatus(ResponseStatus.ASSIGNED);
+        User requester = request.getRequesteeUser();
+        Alert toRequester = requester == null ? null
+                : message("Help is coming: " + volunteer.getFirstName() + " " + volunteer.getLastName()
+                        + " accepted your request (" + firstLine(request.getDescription()) + ").", requester);
+        if (toRequester != null) {
+            deliver(requester, toRequester);
+        }
+        if (!saveData()) {
+            volunteer.setAssignedRequest(null);
+            volunteer.setAvailible(true);
+            request.updateStatus(oldStatus);
+            if (toRequester != null) {
+                requester.getReceivedAlerts().remove(toRequester);
+            }
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Hands the logged in volunteer's request back, for when they can't make
+     * it. The request goes back to waiting for someone else.
+     *
+     * @return true if released and saved
+     */
+    public boolean releaseRequest() {
+        Request request = getMyAssignment();
+        if (request == null) {
+            return false;
+        }
+        Volunteer volunteer = (Volunteer) currentUser;
+        ResponseStatus oldStatus = request.getStatus();
+        volunteer.setAssignedRequest(null);
+        volunteer.setAvailible(true);
+        request.updateStatus(ResponseStatus.WAITING);
+        if (!saveData()) {
+            volunteer.setAssignedRequest(request);
+            volunteer.setAvailible(false);
+            request.updateStatus(oldStatus);
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Changes the status of the logged in volunteer's request. Volunteers
+     * can't complete requests; a dispatcher does that.
+     *
+     * @param status assigned, in progress or more info needed
+     * @return true if changed and saved
+     */
+    public boolean updateMyAssignmentStatus(ResponseStatus status) {
+        Request request = getMyAssignment();
+        if (request == null || status == null || status == ResponseStatus.COMPLETE || status == ResponseStatus.WAITING) {
+            return false;
+        }
+        ResponseStatus oldStatus = request.getStatus();
+        ((Volunteer) currentUser).updateRequest(request, status);
+        if (!saveData()) {
+            request.updateStatus(oldStatus);
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Turns the logged in volunteer's availability on or off, and saves it.
+     *
+     * @param available true if they can take requests
+     * @return true if saved
+     */
+    public boolean setAvailable(boolean available) {
+        if (!isType(UserType.VOLUNTEER)) {
+            return false;
+        }
+        Volunteer volunteer = (Volunteer) currentUser;
+        boolean old = volunteer.getIsAvailible();
+        volunteer.setAvailible(available);
+        if (!UserList.getInstance().save()) {
+            volunteer.setAvailible(old);
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Sets the kinds of help the logged in volunteer can give, and saves it.
+     *
+     * @param fields their fields of expertise
+     * @return true if saved
+     */
+    public boolean setExpertise(ArrayList<ResponseType> fields) {
+        if (!isType(UserType.VOLUNTEER) || fields == null) {
+            return false;
+        }
+        Volunteer volunteer = (Volunteer) currentUser;
+        ArrayList<ResponseType> old = new ArrayList<ResponseType>(volunteer.getFieldsOfExpertise());
+        volunteer.getFieldsOfExpertise().clear();
+        volunteer.getFieldsOfExpertise().addAll(fields);
+        if (!UserList.getInstance().save()) {
+            volunteer.getFieldsOfExpertise().clear();
+            volunteer.getFieldsOfExpertise().addAll(old);
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Submits a credential for the logged in volunteer. It counts once an
+     * admin verifies it.
+     *
+     * @param type       what it is, like "CPR / First Aid"
+     * @param issuer     who issued it
+     * @param expiration when it expires
+     * @return true if saved
+     */
+    public boolean submitCredential(String type, String issuer, java.util.Date expiration) {
+        if (!isType(UserType.VOLUNTEER) || isBlank(type) || isBlank(issuer) || expiration == null) {
+            return false;
+        }
+        Volunteer volunteer = (Volunteer) currentUser;
+        if (volunteer.getCredentials() == null) {
+            volunteer.setCredentials(new ArrayList<Credential>());
+        }
+        Credential credential = new Credential(type.trim(), issuer.trim(), expiration, false);
+        volunteer.getCredentials().add(credential);
+        if (!UserList.getInstance().save()) {
+            volunteer.getCredentials().remove(credential);
+            return false;
+        }
+        return true;
+    }
+
+    private static String initial(String name) {
+        return isBlank(name) ? "" : name.substring(0, 1).toUpperCase() + ".";
+    }
+
+    /** Reports whether a user's home is in one of the places (same city and state). */
+    private static boolean livesIn(User user, ArrayList<Address> places) {
+        Address home = user.getAddress();
+        if (home == null || home.getCity() == null || home.getState() == null) {
+            return false;
+        }
+        for (Address place : places) {
+            if (place != null && home.getCity().trim().equalsIgnoreCase(String.valueOf(place.getCity()).trim())
+                    && home.getState().trim().equalsIgnoreCase(String.valueOf(place.getState()).trim())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Adds an alert to a user's inbox, starting one if they don't have one yet. */
+    private static void deliver(User user, Alert alert) {
+        if (user.getReceivedAlerts() == null) {
+            user.setReceivedAlerts(new ArrayList<Alert>());
+        }
+        user.getReceivedAlerts().add(alert);
+    }
+
+    /** A message from the logged in user to one person, as an alert at their home. */
+    private Alert message(String text, User to) {
+        ArrayList<Address> where = new ArrayList<Address>();
+        if (to.getAddress() != null) {
+            where.add(to.getAddress());
+        }
+        return new Alert(where, text, currentUser.getUsername(), new java.util.Date());
+    }
+
+    private static String alertKey(Alert alert) {
+        return alert.getIssuedBy() + "|" + alert.getDescription() + "|"
+                + (alert.getTimestamp() == null ? "" : alert.getTimestamp().getTime() / 1000);
+    }
+
+    private static int compareNewestFirst(Alert a, Alert b) {
+        long aTime = a.getTimestamp() == null ? 0 : a.getTimestamp().getTime();
+        long bTime = b.getTimestamp() == null ? 0 : b.getTimestamp().getTime();
+        return Long.compare(bTime, aTime);
+    }
+
+    private static String firstLine(String text) {
+        return isBlank(text) ? "your request" : text.strip().split("\n", 2)[0];
+    }
+
     // ---------------------------------------------------------------- saving
 
     /**

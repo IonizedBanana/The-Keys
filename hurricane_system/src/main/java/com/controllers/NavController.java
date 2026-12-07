@@ -29,10 +29,29 @@ import javafx.scene.control.Label;
 public class NavController {
 
     /** The screens the nav bar can point at. */
-    public enum Page { HOME, SHELTERS, REQUESTS, ASSIGNMENT, NEW_REQUEST, ACCOUNT }
+    public enum Page { HOME, SHELTERS, REQUESTS, ASSIGNMENT, NEW_REQUEST, ACCOUNT,
+        HURRICANES, ALERTS, VERIFICATIONS, DISPATCH, VOLUNTEERS }
 
     @FXML
     private Button homeLink;
+
+    @FXML
+    private Button hurricanesLink;
+
+    @FXML
+    private Button alertsLink;
+
+    @FXML
+    private Button verificationsLink;
+
+    @FXML
+    private Button dispatchLink;
+
+    @FXML
+    private Button volunteersLink;
+
+    @FXML
+    private Button sendAlertButton;
 
     @FXML
     private Button sheltersLink;
@@ -85,6 +104,11 @@ public class NavController {
         setActive(requestsLink, page == Page.REQUESTS);
         setActive(assignmentLink, page == Page.ASSIGNMENT);
         setActive(accountLink, page == Page.ACCOUNT);
+        setActive(hurricanesLink, page == Page.HURRICANES);
+        setActive(alertsLink, page == Page.ALERTS);
+        setActive(verificationsLink, page == Page.VERIFICATIONS);
+        setActive(dispatchLink, page == Page.DISPATCH);
+        setActive(volunteersLink, page == Page.VOLUNTEERS);
 
         configureRoleLinks(page);
         // no point offering "New Request" while already making one, and only victims can make them
@@ -101,6 +125,32 @@ public class NavController {
     private void configureRoleLinks(Page page) {
         boolean isVolunteer = HurricaneApplication.getInstance().isType(UserType.VOLUNTEER);
         boolean isVictim = HurricaneApplication.getInstance().isType(UserType.VICTIM);
+        boolean isAdmin = HurricaneApplication.getInstance().isType(UserType.ADMIN);
+        boolean isDispatcher = HurricaneApplication.getInstance().isType(UserType.DISPATCHER);
+
+        // admins and dispatchers get their own tabs in place of Home
+        show(hurricanesLink, isAdmin);
+        show(alertsLink, isAdmin);
+        show(verificationsLink, isAdmin);
+        show(sendAlertButton, isAdmin && page != Page.ALERTS);
+        show(dispatchLink, isDispatcher);
+        show(volunteersLink, isDispatcher);
+        show(sheltersLink, !isAdmin);
+        if (isAdmin || isDispatcher) {
+            show(homeLink, false);
+            show(requestsLink, false);
+            show(assignmentLink, false);
+            show(newRequestButton, false);
+            return;
+        }
+
+        if (isVolunteer) {
+            // volunteers' tabs read Requests, My Assignment, Shelters (victims keep Home, Shelters, My Requests)
+            javafx.scene.layout.Pane links = (javafx.scene.layout.Pane) sheltersLink.getParent();
+            links.getChildren().removeAll(requestsLink, assignmentLink);
+            int at = links.getChildren().indexOf(sheltersLink);
+            links.getChildren().addAll(at, java.util.List.of(requestsLink, assignmentLink));
+        }
 
         if(isVolunteer) {
             show(homeLink, false);
@@ -235,7 +285,32 @@ public class NavController {
         thread.start();
     }
 
-    @FXML 
+    @FXML
+    private void goHurricanes() throws IOException {
+        App.setRoot("admin-home");
+    }
+
+    @FXML
+    private void goAlerts() throws IOException {
+        App.setRoot("admin-send-alert");
+    }
+
+    @FXML
+    private void goVerifications() throws IOException {
+        App.setRoot("admin-verification");
+    }
+
+    @FXML
+    private void goDispatch() throws IOException {
+        App.setRoot("dispatcher-home");
+    }
+
+    @FXML
+    private void goVolunteers() throws IOException {
+        App.setRoot("dispatcher-volunteers");
+    }
+
+    @FXML
     private void goAssignment() throws IOException {
         App.setRoot("activeassignment");
     }

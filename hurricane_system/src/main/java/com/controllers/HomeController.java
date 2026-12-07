@@ -85,6 +85,15 @@ public class HomeController {
     private VBox shelterList;
 
     @FXML
+    private VBox inboxBox;
+
+    /** Alerts older than this many days drop off the home screen. */
+    private static final int INBOX_DAYS = 7;
+
+    /** At most this many alerts are shown at once. */
+    private static final int INBOX_SHOWN = 3;
+
+    @FXML
     private void initialize() {
         navController.setActive(NavController.Page.HOME);
 
@@ -99,9 +108,46 @@ public class HomeController {
         }
 
         Hurricane storm = NavController.activeStorm();
+        showInbox();
         showAlert(storm, app.isAffected());
         showStorm(storm);
         showShelters(app.getShelters());
+    }
+
+    /**
+     * Shows the newest alerts from admins and messages from dispatchers (like a
+     * question about a request) above the storm banner.
+     */
+    private void showInbox() {
+        inboxBox.getChildren().clear();
+        long cutoff = System.currentTimeMillis() - INBOX_DAYS * 24L * 60 * 60 * 1000;
+        int shown = 0;
+        for (com.model.Alert alert : HurricaneApplication.getInstance().getMyAlerts()) {
+            if (shown == INBOX_SHOWN || alert.getTimestamp() == null || alert.getTimestamp().getTime() < cutoff) {
+                break;
+            }
+            String level = Ui.alertLevel(alert.getDescription());
+            Label title = new Label(("urgent".equals(level) ? "⚠  " : "") + Ui.alertTitle(alert.getDescription()));
+            title.getStyleClass().add("alert-title");
+            title.setWrapText(true);
+            VBox banner = new VBox(4, title);
+            String body = Ui.alertBody(alert.getDescription());
+            if (!body.isEmpty()) {
+                Label bodyLabel = new Label(body);
+                bodyLabel.setWrapText(true);
+                banner.getChildren().add(bodyLabel);
+            }
+            User sender = alert.getIssuedBy() == null ? null : com.model.UserList.getInstance().getUser(alert.getIssuedBy());
+            String from = sender instanceof com.model.users.Dispatcher ? "SafeKey Dispatch" : "SafeKey Admin";
+            Label footer = new Label(from + "  ·  " + Ui.when(alert.getTimestamp()));
+            footer.getStyleClass().add("caption");
+            banner.getChildren().add(footer);
+            banner.getStyleClass().addAll("alert-banner",
+                    "urgent".equals(level) ? "alert-danger" : "warning".equals(level) ? "alert-warning" : "alert-info");
+            inboxBox.getChildren().add(banner);
+            shown++;
+        }
+        Ui.show(inboxBox, shown > 0);
     }
 
     private void showAlert(Hurricane storm, boolean affected) {

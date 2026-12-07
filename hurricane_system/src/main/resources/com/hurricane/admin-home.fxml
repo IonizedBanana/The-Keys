@@ -6,9 +6,9 @@
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
+<!-- Admin home: every hurricane, and how many people they reach -->
 <BorderPane xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.controllers.AdminHomeController">
    <top>
       <fx:include fx:id="nav" source="nav.fxml" />
@@ -21,66 +21,27 @@
                   <Insets bottom="40.0" left="48.0" right="48.0" top="32.0" />
                </padding>
                <children>
-                  <VBox spacing="6.0">
+                  <HBox alignment="CENTER_LEFT" spacing="16.0">
                      <children>
-                        <HBox alignment="CENTER_LEFT" spacing="12.0">
+                        <VBox spacing="6.0" HBox.hgrow="ALWAYS">
                            <children>
-                              <Label fx:id="greetingLabel" styleClass="h1" />
-                              <Label styleClass="tag, tag-info" text="ADMIN" />
+                              <Label text="Hurricanes" styleClass="h1" />
+                              <Label text="Storms you add here drive the home screen and who counts as affected." styleClass="text-secondary" />
                            </children>
-                        </HBox>
-                        <Label styleClass="text-secondary" text="Here's the big picture across the region." />
+                        </VBox>
+                        <Button text="Add Hurricane" minWidth="-Infinity" onAction="#addHurricane" />
+                     </children>
+                  </HBox>
+
+                  <VBox spacing="4.0" styleClass="card">
+                     <children>
+                        <HBox fx:id="tableHead" styleClass="table-head" spacing="12.0" />
+                        <VBox fx:id="stormList" />
                      </children>
                   </VBox>
 
-                  <!-- filled in by AdminHomeController -->
-                  <HBox fx:id="statsRow" spacing="12.0" />
-
-                  <VBox spacing="12.0">
-                     <children>
-                        <Label styleClass="h2" text="Your tools" />
-                        <HBox spacing="20.0">
-                           <children>
-                              <VBox prefWidth="0.0" spacing="10.0" styleClass="card" HBox.hgrow="ALWAYS">
-                                 <children>
-                                    <HBox alignment="CENTER_LEFT">
-                                       <children>
-                                          <Label styleClass="h3" text="Hurricanes" />
-                                          <Region prefHeight="26.0" prefWidth="16.0" HBox.hgrow="ALWAYS" />
-                                          <Button fx:id="HurricaneButton" mnemonicParsing="false" onAction="#SwitchToHurricanes" text="Go" />
-                                       </children>
-                                    </HBox>
-                                    <Label styleClass="text-secondary" text="Add storms, update their location and predicted path, and end them when they pass." wrapText="true" />
-                                 </children>
-                              </VBox>
-                              <VBox prefWidth="0.0" spacing="10.0" styleClass="card" HBox.hgrow="ALWAYS">
-                                 <children>
-                                    <HBox alignment="CENTER_LEFT">
-                                       <children>
-                                          <Label styleClass="h3" text="Send Alert" />
-                                          <Region HBox.hgrow="ALWAYS" />
-                                          <Button fx:id="alertButton" mnemonicParsing="false" onAction="#switchToSendAlert" text="Go" />
-                                       </children>
-                                    </HBox>
-                                    <Label styleClass="text-secondary" text="Warn everyone in an area with a message about what to do." wrapText="true" />
-                                 </children>
-                              </VBox>
-                              <VBox prefWidth="0.0" spacing="10.0" styleClass="card" HBox.hgrow="ALWAYS">
-                                 <children>
-                                    <HBox alignment="CENTER_LEFT">
-                                       <children>
-                                          <Label styleClass="h3" text="Verifications" />
-                                          <Region HBox.hgrow="ALWAYS" />
-                                          <Button fx:id="verificationButton" mnemonicParsing="false" onAction="#switchToVerification" text="Go" />
-                                       </children>
-                                    </HBox>
-                                    <Label styleClass="text-secondary" text="Review volunteer credentials and confirm shelter capacity." wrapText="true" />
-                                 </children>
-                              </VBox>
-                           </children>
-                        </HBox>
-                     </children>
-                  </VBox>
+                  <!-- filled in by the controller -->
+                  <HBox fx:id="statsRow" spacing="20.0" />
                </children>
             </VBox>
          </content>

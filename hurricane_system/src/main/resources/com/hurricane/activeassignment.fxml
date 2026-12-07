@@ -1,83 +1,143 @@
 <?xml version="1.0" encoding="UTF-8"?>
+
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
 
+<!-- The request a volunteer is on: who, where, the party, and where to take them -->
 <BorderPane xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.controllers.ActiveAssignmentController">
-    <top>
-        <fx:include fx:id="nav" source="nav.fxml" />
-    </top>
-    <center>
-        <ScrollPane fitToWidth="true">
-            <VBox spacing="12.0" maxWidth="1120.0" BorderPane.alignment="TOP_CENTER">
-                <padding>
-                    <Insets bottom="16.0" left="24.0" right="24.0" top="16.0" />
-                </padding>
-                <HBox alignment="CENTER_LEFT" spacing="12">
-                    <VBox HBox.hgrow="ALWAYS" spacing="4">
-                        <HBox alignment="CENTER_LEFT" spacing="10">
-                            <Label fx:id="titleLabel" text="Transport Request to Shelter" styleClass="h1" />
-                            <Label fx:id="statusBadge" text="IN PROGRESS" styleClass="tag, tag-warning" />
+   <fx:define>
+      <ToggleGroup fx:id="statusGroup" />
+   </fx:define>
+   <top>
+      <fx:include fx:id="nav" source="nav.fxml" />
+   </top>
+   <center>
+      <ScrollPane fitToWidth="true">
+         <content>
+            <VBox spacing="20.0">
+               <padding>
+                  <Insets bottom="40.0" left="48.0" right="48.0" top="32.0" />
+               </padding>
+               <children>
+                  <!-- shown when the volunteer isn't on a request -->
+                  <VBox fx:id="emptyState" spacing="12.0" styleClass="card" maxWidth="560.0">
+                     <children>
+                        <Label text="You're not on a request" styleClass="h2" />
+                        <Label text="Pick one from Open Requests. Recommended ones are near you and match your expertise." styleClass="text-secondary" wrapText="true" />
+                        <HBox>
+                           <children>
+                              <Button text="Browse Open Requests" onAction="#goRequests" />
+                           </children>
                         </HBox>
-                        <Label fx:id="metaLabel" text="#SK-1042 * Accepted 2:21 PM * Urgency 4/5" styleClass="caption" />
-                    </VBox>
-                    <Button text="Export Trip Sheet" styleClass="secondary" onAction="#handleExportTripSheet" />
-                    <Button fx:id="callButton" text="Call Requester" onAction="#handleCallRequester" />
-                </HBox>
-                <HBox spacing="16">
-                    <VBox spacing="12" HBox.hgrow="ALWAYS">
-                        <VBox spacing="8" styleClass="card">
-                            <Label text="Pickup" styleClass="h2" />
-                            <GridPane hgap="20" vgap="6">
-                                <columnConstraints>
-                                    <ColumnConstraints minWidth="110" />
-                                    <ColumnConstraints hgrow="ALWAYS" />
-                                </columnConstraints>
-                                <Label text="Requested By" styleClass="text-muted" GridPane.rowIndex="0" GridPane.columnIndex="0" />
-                                <Label fx:id="requestByLabel" text="Gary Carter" GridPane.rowIndex="0" GridPane.columnIndex="1" />
-                                <Label text="Address" styleClass="text-muted" GridPane.rowIndex="1" GridPane.columnIndex="0" />
-                                <Label fx:id="addressLabel" text="48 Tradd St, Charleston, SC 29401" GridPane.rowIndex="1" GridPane.columnIndex="1" />
-                                <Label text="Situation" styleClass="text-muted" GridPane.rowIndex="2" GridPane.columnIndex="0" />
-                                <Label fx:id="situationLabel" text="-" wrapText="true" GridPane.rowIndex="2" GridPane.columnIndex="1" />
-                                <Label text="Medical note" styleClass="text-muted" GridPane.rowIndex="3" GridPane.columnIndex="0" />
-                                <Label fx:id="medicalNoteLabel" text="-" wrapText="true" GridPane.rowIndex="3" GridPane.columnIndex="1" />
-                            </GridPane>
-                        </VBox>
-                        <VBox spacing="8" styleClass="card">
-                            <Label text="Party" styleClass="h2" />
-                            <VBox fx:id="partyListVBox" spacing="6" />
-                        </VBox>
-                        <VBox spacing="8" styleClass="card">
-                            <Label text="Update status" styleClass="h2" />
-                            <HBox spacing="10">
-                                <ToggleButton fx:id="statusAssigned" text="Assigned" styleClass="chip" maxWidth="Infinity" HBox.hgrow="ALWAYS" />
-                                <ToggleButton fx:id="statusInProgress" text="In progress" selected="true" styleClass="chip" maxWidth="Infinity" HBox.hgrow="ALWAYS" />
-                                <ToggleButton fx:id="statusMoreInfo" text="More info needed" maxWidth="Infinity" styleClass="chip" HBox.hgrow="ALWAYS" />
-                            </HBox>
-                            <Label text="The shelter marks the request complete when it checks your party in." styleClass="caption" />
-                        </VBox>
-                    </VBox>
-                    <VBox spacing="12" prefWidth="440" minWidth="440">
-                        <VBox spacing="10" styleClass="card">
-                            <HBox alignment="CENTER_LEFT" spacing="8">
-                                <Label text="Best Shelter for this party" styleClass="h2" HBox.hgrow="ALWAYS"/>
-                                <Label text="CLOSEST DRIVE" styleClass="tag, tag-info" />
-                            </HBox>
-                            <VBox spacing="6" style="-fx-background-color: #161d24; -fx-background-radius: 8; -fx-padding: 12;">
-                                <Label fx:id="bestShelterName" text="Finding best shelter..." styleClass="h3" />
-                                <Label fx:id="bestShelterMeta" text="" wrapText="true" styleClass="text-secondary" />
-                                <Label fx:id="bestShelterNeeds" text="" wrapText="true" styleClass="caption" />
-                                <Label fx:id="otherFitsLabel" text="" wrapText="true" styleClass="caption" />
-                            </VBox>
+                     </children>
+                  </VBox>
 
-                        </VBox>
-                        <VBox spacing="8" styleClass="card">
-                            <Label fx:id="directionsHeaderLabel" text="Directions" styleClass="h2" />
-                            <VBox fx:id="directionsStepsVBox" spacing="6" />
-                        </VBox>
-                    </VBox>
-                </HBox>
+                  <VBox fx:id="content" spacing="20.0">
+                     <children>
+                        <HBox alignment="CENTER_LEFT" spacing="16.0">
+                           <children>
+                              <VBox spacing="6.0" HBox.hgrow="ALWAYS">
+                                 <children>
+                                    <HBox alignment="CENTER_LEFT" spacing="12.0">
+                                       <children>
+                                          <Label fx:id="titleLabel" styleClass="h1" wrapText="true" />
+                                          <HBox fx:id="tagBox" alignment="CENTER_LEFT" />
+                                       </children>
+                                    </HBox>
+                                    <Label fx:id="metaLabel" styleClass="text-secondary" />
+                                 </children>
+                              </VBox>
+                              <Button text="Export Trip Sheet" styleClass="secondary" minWidth="-Infinity" onAction="#exportTripSheet" />
+                              <Button fx:id="callButton" minWidth="-Infinity" onAction="#call" />
+                           </children>
+                        </HBox>
+
+                        <Label fx:id="messageLabel" wrapText="true" />
+
+                        <HBox spacing="20.0" alignment="TOP_LEFT">
+                           <children>
+                              <VBox spacing="20.0" HBox.hgrow="ALWAYS" prefWidth="0.0">
+                                 <children>
+                                    <VBox spacing="14.0" styleClass="card">
+                                       <children>
+                                          <Label text="Pickup" styleClass="h3" />
+                                          <GridPane fx:id="pickupGrid" hgap="24.0" vgap="12.0" />
+                                       </children>
+                                    </VBox>
+                                    <VBox spacing="4.0" styleClass="card">
+                                       <children>
+                                          <Label text="Party" styleClass="h3">
+                                             <VBox.margin>
+                                                <Insets bottom="6.0" />
+                                             </VBox.margin>
+                                          </Label>
+                                          <VBox fx:id="partyList" />
+                                       </children>
+                                    </VBox>
+                                    <VBox spacing="10.0" styleClass="card">
+                                       <children>
+                                          <Label text="Update status" styleClass="h3" />
+                                          <HBox spacing="8.0">
+                                             <children>
+                                                <ToggleButton text="Assigned" styleClass="chip" toggleGroup="$statusGroup" userData="ASSIGNED" maxWidth="Infinity" HBox.hgrow="ALWAYS" />
+                                                <ToggleButton text="In progress" styleClass="chip" toggleGroup="$statusGroup" userData="IN_PROGRESS" maxWidth="Infinity" HBox.hgrow="ALWAYS" />
+                                                <ToggleButton text="More info needed" styleClass="chip" toggleGroup="$statusGroup" userData="MORE_INFO_NEEDED" maxWidth="Infinity" HBox.hgrow="ALWAYS" />
+                                             </children>
+                                          </HBox>
+                                          <HBox alignment="CENTER_LEFT">
+                                             <children>
+                                                <Label text="A dispatcher marks the request complete once your party is safe." styleClass="caption" wrapText="true" />
+                                                <Region HBox.hgrow="ALWAYS" />
+                                                <Button text="Can't make it? Release request" styleClass="link" onAction="#release" />
+                                             </children>
+                                          </HBox>
+                                       </children>
+                                    </VBox>
+                                 </children>
+                              </VBox>
+
+                              <VBox spacing="20.0" prefWidth="420.0" minWidth="360.0">
+                                 <children>
+                                    <VBox spacing="10.0" styleClass="card">
+                                       <children>
+                                          <HBox alignment="CENTER_LEFT">
+                                             <children>
+                                                <Label text="Best shelter for this party" styleClass="h3" />
+                                                <Region HBox.hgrow="ALWAYS" />
+                                                <HBox fx:id="shelterTagBox" />
+                                             </children>
+                                          </HBox>
+                                          <VBox fx:id="shelterBox" spacing="8.0" />
+                                       </children>
+                                    </VBox>
+                                    <VBox spacing="4.0" styleClass="card">
+                                       <children>
+                                          <Label fx:id="directionsTitle" text="Directions" styleClass="h3">
+                                             <VBox.margin>
+                                                <Insets bottom="6.0" />
+                                             </VBox.margin>
+                                          </Label>
+                                          <VBox fx:id="directionsList" />
+                                       </children>
+                                    </VBox>
+                                 </children>
+                              </VBox>
+                           </children>
+                        </HBox>
+                     </children>
+                  </VBox>
+               </children>
             </VBox>
-        </ScrollPane>
-    </center>
+         </content>
+      </ScrollPane>
+   </center>
 </BorderPane>

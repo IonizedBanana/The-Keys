@@ -1,282 +1,418 @@
 package com.controllers;
 
+import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import com.model.*;
-import com.model.location.Address;
-import com.model.location.Coordinates;
-import com.model.location.MapTools;
+
+import com.hurricane.App;
+import com.model.Accomodation;
+import com.model.HurricaneApplication;
+import com.model.Request;
+import com.model.ResponseStatus;
+import com.model.Shelter;
 import com.model.users.User;
 import com.model.users.Victim;
-import com.model.users.Volunteer;
 
-import javafx.fxml.FXML;
-import javafx.scene.control.*;
-import javafx.scene.control.Alert;
-import javafx.stage.FileChooser;
-import java.io.File;
-import javafx.application.Platform;
 import javafx.concurrent.Task;
+import javafx.fxml.FXML;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.Label;
+import javafx.scene.control.Toggle;
+import javafx.scene.control.ToggleGroup;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import javafx.stage.FileChooser;
+
 /**
- * 
- * ActiveAssignmentController
- * @author LoganH627
+ * Controls My Assignment: the request a volunteer is on, now with the
+ * requester's details, plus the best shelter for their party and directions.
  */
 public class ActiveAssignmentController {
-    public static Request activeRequest;
-    @FXML private Label titleLabel, statusBadge, metaLabel;
-    @FXML private Label requestByLabel, addressLabel,situationLabel, medicalNoteLabel;
-    @FXML private Label bestShelterName, bestShelterMeta, bestShelterNeeds, otherFitsLabel, directionsHeaderLabel;
-    @FXML private Button callButton;
-    @FXML private ToggleButton statusAssigned, statusInProgress, statusMoreInfo;
-    @FXML private NavController navController;
-    @FXML private VBox partyListVBox, directionsStepsVBox;
 
-    private ToggleGroup statusGroup;
-    private User requesteeUser;
-    private Shelter selectedShelter;
+    /** Injected from the fx:include with fx:id="nav". */
+    @FXML
+    private NavController navController;
 
     @FXML
-    public void initialize() {
-        if(navController != null) {
-            navController.setActive(NavController.Page.ASSIGNMENT);
-        }
-        if (activeRequest == null) {
-            User current = HurricaneApplication.getInstance().getCurrentUser();
-            if (current instanceof Volunteer && ((Volunteer) current).getAssignedRequest() != null) {
-                activeRequest = ((Volunteer) current).getAssignedRequest();
-            }
-        }
-        if (activeRequest == null) return;
-        requesteeUser = activeRequest.getRequesteeUser();
-        String fullName = (requesteeUser != null) ? requesteeUser.getFirstName() + " " + requesteeUser.getLastName() : 
-        activeRequest.getRequestee();
-        titleLabel.setText(activeRequest.getDescription());
-        statusBadge.setText(activeRequest.getStatus().toString());
-        String shortId = "#" + activeRequest.getId().toString().substring(0, 6).toUpperCase();
-        metaLabel.setText(shortId + " . Urgency " + activeRequest.getSeverity() + "/5");
-        requestByLabel.setText(fullName);
-        addressLabel.setText(activeRequest.getAddress() != null ? activeRequest.getAddress().toString() : "");
-        situationLabel.setText(activeRequest.getDescription());
-        medicalNoteLabel.setText(activeRequest.getMedicalNote() != null ? activeRequest.getMedicalNote() : "None");
+    private VBox emptyState;
 
-        String firstName = fullName.split(" ")[0];
-        callButton.setText("Call " + firstName);
-        populatePartyList();
-        statusGroup = new ToggleGroup();
-        statusAssigned.setToggleGroup(statusGroup);
-        statusInProgress.setToggleGroup(statusGroup);
-        statusMoreInfo.setToggleGroup(statusGroup);
-        if (activeRequest.getStatus() == ResponseStatus.ASSIGNED) {
-            statusAssigned.setSelected(true);
-        } else if (activeRequest.getStatus() == ResponseStatus.IN_PROGRESS) {
-            statusInProgress.setSelected(true);
-        } else {
-            statusMoreInfo.setSelected(true);
-        }
-        statusGroup.selectedToggleProperty().addListener((obs, oldVal, newVal) -> {
-            if (newVal != null) {
-                String text = ((ToggleButton) newVal).getText();
-                if (text.equalsIgnoreCase("Assigned")) {
-                    activeRequest.setStatus(ResponseStatus.ASSIGNED);
-                } else if (text.equalsIgnoreCase("In progress")) {
-                    activeRequest.setStatus(ResponseStatus.IN_PROGRESS);
-                } else {
-                    activeRequest.setStatus(ResponseStatus.MORE_INFO_NEEDED);
-                }
-                statusBadge.setText(activeRequest.getStatus().toString());
-                RequestList.getInstance().save();
-            }
-        });
-        loadBestShelterAndDirections();
-    }
-    private void populatePartyList() {
-        if (partyListVBox == null) return;
-        partyListVBox.getChildren().clear();
-        if (requesteeUser instanceof Victim) {
-            ArrayList<Victim.Person> fullParty = ((Victim) requesteeUser).getFullParty();
-            if (fullParty != null && !fullParty.isEmpty()) {
-                for (Victim.Person person : fullParty) {
-                    String tag = person.isPet() ? "Pet" : "Person";
-                    String desc = (person.getDescription() != null && !person.getDescription().isBlank()) ? " . " + person.getDescription() : "";
-                    Label row = new Label(person.getName() + " . " + person.getAge() + " . " + tag + desc);
-                    row.setWrapText(true);
-                    partyListVBox.getChildren().add(row);
-                }
-                return;
-            }
-        }
-        String fallbackName = (requesteeUser != null) ? requesteeUser.getFirstName() + " " + requesteeUser.getLastName() : 
-            activeRequest.getRequestee();
-        partyListVBox.getChildren().add(new Label(fallbackName + " . Party of 1"));
-    }
-    private void loadBestShelterAndDirections() {
-        List<Shelter> shelters = new ArrayList<>(ShelterList.getInstance().getShelterList().values());
-        if (shelters.isEmpty()) {
-            bestShelterName.setText("No shelters available");
+    @FXML
+    private VBox content;
+
+    @FXML
+    private Label titleLabel;
+
+    @FXML
+    private HBox tagBox;
+
+    @FXML
+    private Label metaLabel;
+
+    @FXML
+    private Button callButton;
+
+    @FXML
+    private Label messageLabel;
+
+    @FXML
+    private GridPane pickupGrid;
+
+    @FXML
+    private VBox partyList;
+
+    @FXML
+    private ToggleGroup statusGroup;
+
+    @FXML
+    private HBox shelterTagBox;
+
+    @FXML
+    private VBox shelterBox;
+
+    @FXML
+    private Label directionsTitle;
+
+    @FXML
+    private VBox directionsList;
+
+    private Request request;
+    private User requester;
+    private Shelter shelter;
+
+    /** True while the screen sets the status buttons itself, so it isn't saved as a change. */
+    private boolean settingStatus;
+
+    @FXML
+    private void initialize() {
+        navController.setActive(NavController.Page.ASSIGNMENT);
+        Ui.show(messageLabel, false);
+        request = HurricaneApplication.getInstance().getMyAssignment();
+        Ui.show(emptyState, request == null);
+        Ui.show(content, request != null);
+        if (request == null) {
             return;
         }
-        boolean needsPets = false;
-        int totalPartySize = 1;
-        if (requesteeUser instanceof Victim) {
-            ArrayList<Victim.Person> fullParty = ((Victim) requesteeUser).getFullParty();
-            if (fullParty != null && !fullParty.isEmpty()) {
-                totalPartySize = fullParty.size();
-                for (Victim.Person person : fullParty) {
-                    if (person.isPet()) needsPets = true;
-                }
-            }
-        }
-        boolean needsMedical = (activeRequest.getResponderType() == ResponseType.MEDICAL) || (activeRequest.getMedicalNote() != null && 
-            !activeRequest.getMedicalNote().isBlank() && !activeRequest.getMedicalNote().equalsIgnoreCase("None"));
-        final boolean reqPets = needsPets;
-        final boolean reqMedical = needsMedical;
-        final int partyCount = totalPartySize;
-        Address pickup = activeRequest.getAddress();
+        requester = request.getRequesteeUser();
 
-        Task<Void> task = new Task<>() {
-            @Override
-            protected Void call() throws Exception {
-                Map<Shelter, Double> distMap = new HashMap<>();
-                Coordinates pickupCoords = null;
-                if (pickup != null) {
-                    try {
-                        pickupCoords = MapTools.getInstance().getCoordinates(pickup);
-                    } catch (Exception e) {
-                        System.err.println("Could not locate pickup address: " + e.getMessage());
-                    }
-                }
-                List<Shelter> matching = new ArrayList<>();
-                for (Shelter shelter : shelters) {
-                    ArrayList<Accomodation> acc = shelter.getAccomodations();
-                    boolean hasPets = acc != null && acc.contains(Accomodation.PET_FRIENDLY);
-                    boolean hasMed = acc != null && acc.contains(Accomodation.MEDICAL_STAFF);
-                    boolean hasSpace = shelter.availableSpace() >= partyCount;
-                    if ((!reqPets || hasPets) && (!reqMedical || hasMed) && hasSpace) {
-                        matching.add(shelter);
-                    }
-                    if (pickupCoords != null && shelter.getAddress() != null) {
-                        try {
-                            Coordinates sCoords = MapTools.getInstance().getCoordinates(shelter.getAddress());
-                            distMap.put(shelter, calculateMiles(pickupCoords, sCoords));
-                        } catch (Exception ignored) {}
-                    }
-                }
-                if (matching.isEmpty()) matching.addAll(shelters);
-                matching.sort(Comparator.comparingDouble(shelter -> distMap.getOrDefault(shelter, Double.MAX_VALUE)));
-                Shelter best = matching.get(0);
-                String[] directions = null;
-                if (pickup != null && best.getAddress() != null) {
-                    try {
-                        directions = MapTools.getInstance().getDrivingDirections(pickup, best.getAddress());
-                    } catch (Exception ignored) {}
-                }
-                final String[] finalDirections = directions;
-                Platform.runLater(() -> updateShelterUI(best, matching, distMap, reqPets, reqMedical, finalDirections));
-                return null;
-            }
-        };
+        titleLabel.setText(Ui.firstLine(request.getDescription()));
+        showStatus();
+        String type = request.getResponderType() == null ? "Request" : request.getResponderType().ASCII;
+        metaLabel.setText(Ui.shortId(request) + "  ·  " + type + "  ·  Urgency " + request.getSeverity() + "/5");
 
-        task.setOnFailed(e -> {
-            String reason = (task.getException() != null) ? task.getException().getMessage() : "Unknown error";
-            bestShelterName.setText("Unable to load shelter");
-            bestShelterMeta.setText("Error: " + reason);
-            if (directionsStepsVBox != null) {
-                directionsStepsVBox.getChildren().clear();
-                Label errLabel = new Label("Directions could not be loaded (" + reason + ").");
-                errLabel.setWrapText(true);
-                errLabel.getStyleClass().add("text-muted");
-                directionsStepsVBox.getChildren().add(errLabel);
+        String phone = phone();
+        String first = requester == null ? "requester" : requester.getFirstName();
+        callButton.setText("Call " + first);
+        callButton.setDisable(phone == null);
+
+        showPickup(phone);
+        showParty();
+
+        statusGroup.selectedToggleProperty().addListener((obs, old, now) -> {
+            if (now == null && old != null) {
+                old.setSelected(true);
+                return;
+            }
+            if (!settingStatus && now != null) {
+                changeStatus(ResponseStatus.valueOf((String) now.getUserData()));
             }
         });
-        
-        Thread t = new Thread(task);
-        t.setDaemon(true);
-        t.start();
-    }
-    private void updateShelterUI(Shelter best, List<Shelter> matching, Map<Shelter, Double> distMap, boolean reqPets, 
-        boolean reqMedical, String[] directions) {
-        
-            this.selectedShelter = best;
-        bestShelterName.setText(best.getName());
-        String distStr = distMap.containsKey(best) ? String.format("%.1f mi . ", distMap.get(best)) : "";
-        List<String> tags = new ArrayList<>();
-        tags.add(best.availableSpace() + " spaces open");
-        if (best.getAccomodations() != null) {
-            for (Accomodation a : best.getAccomodations()) {
-                tags.add(a.accomodation);
-            }
-        }
-        bestShelterMeta.setText(distStr + String.join(" . ", tags));
-        List<String> matchedNeeds = new ArrayList<>();
-        if (reqPets) matchedNeeds.add("pet friendly");
-        if (reqMedical) matchedNeeds.add("medical staff");
-        bestShelterNeeds.setText(matchedNeeds.isEmpty() ? "Matches general shelter capacity." : 
-            "Needs: " + String.join(" and ", matchedNeeds) + ".");
-        if (matching.size() > 1) {
-            List<String> others = new ArrayList<>();
-            for (int i = 1; i < Math.min(matching.size(), 3); i++) {
-                others.add(matching.get(i).getName());
-            }
-            otherFitsLabel.setText("Other fits: " + String.join(" . ", others));
-        } else {
-            otherFitsLabel.setText("");
-        }
-        if (directionsStepsVBox != null) {
-            directionsStepsVBox.getChildren().clear();
-            if (directions != null && directions.length > 0) {
-                if (directionsHeaderLabel != null && distMap.containsKey(best)) {
-                    directionsHeaderLabel.setText(String.format("Directions . %.1f mi", distMap.get(best)));
-                }
-                for (int i = 0; i < directions.length; i++) {
-                    Label step = new Label((i + 1) + ". " + directions[i]);
-                    step.setWrapText(true);
-                    step.getStyleClass().add("text-secondary");
-                    directionsStepsVBox.getChildren().add(step);
-                }
-            } else {
-                Label fallback = new Label("Drive to " + (best.getAddress() != null ? best.getAddress().toString() : best.getName()));
-                fallback.setWrapText(true);
-                fallback.getStyleClass().add("text-secondary");
-                directionsStepsVBox.getChildren().add(fallback);
-            }
-        }
-    }
-    @FXML
-    private void handleExportTripSheet() {
-        if (activeRequest == null) return;
-        FileChooser chooser = new FileChooser();
-        chooser.setInitialFileName("TripSheet_" + activeRequest.getId().toString().substring(0, 6) + ".txt");
-        File file = chooser.showSaveDialog(titleLabel.getScene().getWindow());
-        if (file != null) {
-            User responder = HurricaneApplication.getInstance().getCurrentUser();
-            activeRequest.exportToTxt(file.getAbsolutePath(), responder, selectedShelter);
-        }
-    }
-    @FXML
-    private void handleCallRequester() {
-        if ( activeRequest == null) return;
-        String name = (requesteeUser != null) ? requesteeUser.getFirstName() + " " + requesteeUser.getLastName() :
-        activeRequest.getRequestee();
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("Calling requester");
-        alert.setHeaderText("Calling " + name);
-        alert.setContentText("Connecting call to " + name + "...");
-        alert.showAndWait();
-    }
-    private double calculateMiles(Coordinates a, Coordinates b) {
-        double earthRadiusMiles = 3958.8;
-        double dLat = Math.toRadians(b.getLatitude() - a.getLatitude());
-        double dLon = Math.toRadians(b.getLongitude() - a.getLongitude());
-        double lat1 = Math.toRadians(a.getLatitude());
-        double lat2 = Math.toRadians(b.getLatitude());
-        double h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
-        return 2 * earthRadiusMiles * Math.asin(Math.sqrt(h));
+        findShelter();
     }
 
-    
+    private void showStatus() {
+        tagBox.getChildren().setAll(Ui.statusTag(request.getStatus()));
+        settingStatus = true;
+        for (Toggle toggle : statusGroup.getToggles()) {
+            toggle.setSelected(request.getStatus().name().equals(toggle.getUserData()));
+        }
+        settingStatus = false;
+    }
+
+    private String phone() {
+        if (requester instanceof Victim) {
+            String phone = ((Victim) requester).getPhoneNumber();
+            return phone == null || phone.isBlank() ? null : phone;
+        }
+        return null;
+    }
+
+    private void showPickup(String phone) {
+        int row = 0;
+        String who = requester == null ? "@" + request.getRequestee() + " (no account)"
+                : requester.getFirstName() + " " + requester.getLastName();
+        row = info(row, "Requested by", who + (phone == null ? "" : "  ·  " + phone));
+        row = info(row, "Address", request.getAddress() == null ? "Not given" : request.getAddress().toString());
+        StringBuilder situation = new StringBuilder();
+        for (String line : String.valueOf(request.getDescription()).strip().split("\n")) {
+            if (!line.startsWith("Party size:")) {
+                situation.append(situation.length() == 0 ? "" : "\n").append(line);
+            }
+        }
+        row = info(row, "Situation", situation.toString());
+        String note = request.getMedicalNote();
+        info(row, "Medical note", note == null || note.isBlank() ? "None" : note.trim());
+    }
+
+    private int info(int row, String caption, String value) {
+        Label captionLabel = new Label(caption);
+        captionLabel.getStyleClass().add("caption");
+        captionLabel.setMinWidth(110);
+        Label valueLabel = new Label(value);
+        valueLabel.setWrapText(true);
+        pickupGrid.add(captionLabel, 0, row);
+        pickupGrid.add(valueLabel, 1, row);
+        return row + 1;
+    }
+
+    private void showParty() {
+        partyList.getChildren().clear();
+        ArrayList<Victim.Person> party = HurricaneApplication.getInstance().getParty(request);
+        int size = 1;
+        for (String line : String.valueOf(request.getDescription()).split("\n")) {
+            if (line.startsWith("Party size:")) {
+                try {
+                    size = Integer.parseInt(line.substring("Party size:".length()).trim());
+                } catch (NumberFormatException e) {
+                    // keep 1
+                }
+            }
+        }
+        long named = party.stream().filter(person -> !person.isPet()).count();
+        if (!party.isEmpty() && size > named) {
+            Label note = new Label("The request says " + size + " people are coming; only those below are named.");
+            note.getStyleClass().add("caption");
+            note.setWrapText(true);
+            partyList.getChildren().add(note);
+        }
+        if (party.isEmpty()) {
+            Label none = new Label("Party of " + size + ". Names weren't given, so ask when you arrive.");
+            none.getStyleClass().add("text-secondary");
+            partyList.getChildren().add(none);
+            return;
+        }
+        for (Victim.Person person : party) {
+            Label name = new Label(person.getName() + (person.isPet() ? "  (pet)" : ""));
+            name.setMinWidth(180);
+            ArrayList<String> about = new ArrayList<String>();
+            if (person.getAge() >= 0) {
+                about.add(String.valueOf(person.getAge()));
+            }
+            if (person.getDescription() != null && !person.getDescription().isBlank()
+                    && !person.getDescription().equals("No description")) {
+                about.add(person.getDescription());
+            }
+            Label details = new Label(String.join("  ·  ", about));
+            details.getStyleClass().add("caption");
+            details.setWrapText(true);
+            HBox row = new HBox(16, name, details);
+            HBox.setHgrow(details, Priority.ALWAYS);
+            row.getStyleClass().add("divided-row");
+            row.setAlignment(Pos.CENTER_LEFT);
+            partyList.getChildren().add(row);
+        }
+    }
+
+    private void changeStatus(ResponseStatus status) {
+        boolean ok = HurricaneApplication.getInstance().updateMyAssignmentStatus(status);
+        showStatus();
+        showMessage(ok ? "✓  Status changed to " + status.ASCII + ". The dispatcher can see it."
+                : "Couldn't change the status. Try again.", ok);
+    }
+
+    // ---------------------------------------------------------------- shelter
+
+    /** What the background search found. */
+    private static final class ShelterPick {
+        Shelter best;
+        boolean closestDrive;
+        ArrayList<Shelter> fits = new ArrayList<Shelter>();
+        String[] directions;
+    }
+
+    /** Finds the best shelter and directions off the UI thread, since both ask the map api. */
+    private void findShelter() {
+        Label loading = new Label("Finding the best shelter for this party...");
+        loading.getStyleClass().add("text-secondary");
+        shelterBox.getChildren().setAll(loading);
+        Label loadingDirections = new Label("Directions appear once a shelter is picked.");
+        loadingDirections.getStyleClass().add("text-secondary");
+        directionsList.getChildren().setAll(loadingDirections);
+
+        Request forRequest = request;
+        Task<ShelterPick> task = new Task<ShelterPick>() {
+            @Override
+            protected ShelterPick call() {
+                HurricaneApplication app = HurricaneApplication.getInstance();
+                ShelterPick pick = new ShelterPick();
+                pick.fits = app.findShelters(forRequest);
+                Shelter closest = app.findClosestShelter(forRequest);
+                pick.closestDrive = closest != null;
+                pick.best = closest != null ? closest : pick.fits.isEmpty() ? null : pick.fits.get(0);
+                if (pick.best != null && forRequest.getAddress() != null) {
+                    pick.directions = app.getDirections(forRequest.getAddress(), pick.best.getAddress());
+                }
+                return pick;
+            }
+        };
+        task.setOnSucceeded(event -> showShelter(task.getValue()));
+        task.setOnFailed(event -> {
+            Label failed = new Label("Couldn't find a shelter right now. Check the Shelters tab.");
+            failed.getStyleClass().add("text-secondary");
+            shelterBox.getChildren().setAll(failed);
+        });
+        Thread thread = new Thread(task);
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    private void showShelter(ShelterPick pick) {
+        HurricaneApplication app = HurricaneApplication.getInstance();
+        shelter = pick.best;
+        ArrayList<Accomodation> needs = app.getShelterNeeds(request);
+        if (shelter == null) {
+            shelterTagBox.getChildren().clear();
+            Label none = new Label("No shelter has room for this whole party"
+                    + (needs.isEmpty() ? "" : " with what they need") + ". Ask your dispatcher where to go.");
+            none.getStyleClass().add("text-warning");
+            none.setWrapText(true);
+            shelterBox.getChildren().setAll(none);
+            directionsList.getChildren().clear();
+            return;
+        }
+        shelterTagBox.getChildren().setAll(pick.closestDrive ? Ui.tag("Closest drive", "tag-info") : Ui.tag("Best fit", "tag-info"));
+
+        Label name = new Label(shelter.getName());
+        name.getStyleClass().add("h3");
+        StringBuilder details = new StringBuilder();
+        if (shelter.getAddress() != null) {
+            details.append(shelter.getAddress().getCity()).append("  ·  ");
+        }
+        details.append(shelter.availableSpace()).append(" spaces open");
+        if (shelter.getAccomodations() != null) {
+            for (Accomodation accomodation : shelter.getAccomodations()) {
+                details.append("  ·  ").append(accomodation.accomodation);
+            }
+        }
+        Label detailLabel = new Label(details.toString());
+        detailLabel.getStyleClass().add("caption");
+        detailLabel.setWrapText(true);
+        VBox pickBox = new VBox(4, name, detailLabel);
+        pickBox.getStyleClass().add("shelter-pick");
+
+        StringBuilder needText = new StringBuilder();
+        for (Accomodation need : needs) {
+            needText.append(needText.length() == 0 ? "" : " and ").append(need.accomodation.toLowerCase());
+        }
+        Label needLabel = new Label(needs.isEmpty() ? "Has room for the whole party." : "Needs: " + needText + ", and room for the whole party.");
+        needLabel.getStyleClass().add("caption");
+        needLabel.setWrapText(true);
+        shelterBox.getChildren().setAll(pickBox, needLabel);
+
+        StringBuilder others = new StringBuilder();
+        for (Shelter other : pick.fits) {
+            if (other != shelter && others.length() < 80) {
+                others.append(others.length() == 0 ? "" : "  ·  ").append(other.getName());
+            }
+        }
+        if (others.length() > 0) {
+            Label otherLabel = new Label("Other fits: " + others);
+            otherLabel.getStyleClass().add("caption");
+            otherLabel.setWrapText(true);
+            shelterBox.getChildren().add(otherLabel);
+        }
+
+        directionsList.getChildren().clear();
+        if (pick.directions == null || pick.directions.length == 0) {
+            directionsTitle.setText("Directions");
+            Label drive = new Label("Drive to " + (shelter.getAddress() == null ? shelter.getName() : shelter.getAddress().toString())
+                    + ". Turn-by-turn directions need the map service.");
+            drive.getStyleClass().add("text-secondary");
+            drive.setWrapText(true);
+            directionsList.getChildren().add(drive);
+            return;
+        }
+        directionsTitle.setText("Directions to " + shelter.getName());
+        for (int i = 0; i < pick.directions.length; i++) {
+            Label number = new Label(String.valueOf(i + 1));
+            number.getStyleClass().add("text-muted");
+            number.setMinWidth(22);
+            Label step = new Label(pick.directions[i]);
+            step.setWrapText(true);
+            HBox row = new HBox(8, number, step);
+            row.getStyleClass().add("divided-row");
+            directionsList.getChildren().add(row);
+        }
+    }
+
+    // ---------------------------------------------------------------- actions
+
+    @FXML
+    private void call() {
+        String phone = phone();
+        if (phone == null) {
+            return;
+        }
+        Label heading = new Label("Call " + requester.getFirstName() + " " + requester.getLastName());
+        heading.getStyleClass().add("h2");
+        Label number = new Label(phone);
+        number.getStyleClass().add("stat-value");
+        Label note = new Label("Use your phone to call this number. Let them know who you are and when you'll arrive.");
+        note.getStyleClass().add("text-secondary");
+        note.setWrapText(true);
+        VBox box = new VBox(10, heading, number, note);
+        box.setPadding(new Insets(24));
+        box.setPrefWidth(420);
+        Dialog<ButtonType> dialog = new Dialog<ButtonType>();
+        dialog.setTitle("Call");
+        Ui.style(dialog, titleLabel, box);
+        dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
+        Ui.secondaryButtons(dialog);
+        dialog.showAndWait();
+    }
+
+    @FXML
+    private void exportTripSheet() {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Save trip sheet");
+        chooser.setInitialFileName("TripSheet_" + Ui.shortId(request).replace("#", "") + ".txt");
+        File file = chooser.showSaveDialog(titleLabel.getScene().getWindow());
+        if (file == null) {
+            return;
+        }
+        boolean ok = HurricaneApplication.getInstance().exportTripInfo(request, shelter, file.getAbsolutePath());
+        showMessage(ok ? "✓  Trip sheet saved to " + file.getName() + "." : "Couldn't save the trip sheet. Try another folder.", ok);
+    }
+
+    @FXML
+    private void release() throws IOException {
+        boolean yes = Ui.confirm(titleLabel, "Release this request?",
+                "It goes back to the open list so another volunteer can take it, and you become available again.",
+                "Release Request", true);
+        if (!yes) {
+            return;
+        }
+        if (HurricaneApplication.getInstance().releaseRequest()) {
+            App.setRoot("openrequests");
+        } else {
+            showMessage("Couldn't release the request. Try again.", false);
+        }
+    }
+
+    @FXML
+    private void goRequests() throws IOException {
+        App.setRoot("openrequests");
+    }
+
+    private void showMessage(String text, boolean ok) {
+        messageLabel.setText(text);
+        messageLabel.getStyleClass().removeAll("text-primary", "error-label");
+        messageLabel.getStyleClass().add(ok ? "text-primary" : "error-label");
+        Ui.show(messageLabel, true);
+    }
 }

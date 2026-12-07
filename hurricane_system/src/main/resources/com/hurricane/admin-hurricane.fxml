@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Add a hurricane, or edit one: name, location, category, status, path and areas hit -->
+<BorderPane xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.controllers.AdminHurricaneController">
+   <fx:define>
+      <ToggleGroup fx:id="categoryGroup" />
+      <ToggleGroup fx:id="statusGroup" />
+   </fx:define>
+   <top>
+      <fx:include fx:id="nav" source="nav.fxml" />
+   </top>
+   <center>
+      <ScrollPane fitToWidth="true">
+         <content>
+            <VBox spacing="20.0">
+               <padding>
+                  <Insets bottom="40.0" left="48.0" right="48.0" top="24.0" />
+               </padding>
+               <children>
+                  <HBox alignment="CENTER_LEFT" spacing="8.0">
+                     <children>
+                        <Label text="Hurricanes" styleClass="breadcrumb" onMouseClicked="#goBack" />
+                        <Label text="›" styleClass="breadcrumb-current" />
+                        <Label fx:id="crumbLabel" styleClass="breadcrumb-current" />
+                     </children>
+                  </HBox>
+
+                  <HBox alignment="CENTER_LEFT" spacing="16.0">
+                     <children>
+                        <HBox alignment="CENTER_LEFT" spacing="12.0" HBox.hgrow="ALWAYS">
+                           <children>
+                              <Label fx:id="titleLabel" styleClass="h1" />
+                              <HBox fx:id="tagBox" alignment="CENTER_LEFT" />
+                           </children>
+                        </HBox>
+                        <Button fx:id="endButton" text="End Hurricane" styleClass="danger" minWidth="-Infinity" onAction="#endHurricane" />
+                        <Button fx:id="saveButton" text="Save Changes" minWidth="-Infinity" onAction="#save" />
+                     </children>
+                  </HBox>
+
+                  <Label fx:id="messageLabel" wrapText="true" />
+
+                  <HBox spacing="20.0" alignment="TOP_LEFT">
+                     <children>
+                        <VBox spacing="16.0" styleClass="card" HBox.hgrow="ALWAYS" prefWidth="0.0">
+                           <children>
+                              <HBox spacing="12.0">
+                                 <children>
+                                    <VBox spacing="6.0" HBox.hgrow="ALWAYS" prefWidth="0.0">
+                                       <children>
+                                          <Label text="Name" styleClass="field-label" />
+                                          <TextField fx:id="nameField" promptText="e.g. Scarlett" />
+                                       </children>
+                                    </VBox>
+                                    <VBox spacing="6.0" HBox.hgrow="ALWAYS" prefWidth="0.0">
+                                       <children>
+                                          <Label text="Current location" styleClass="field-label" />
+                                          <TextField fx:id="locationField" promptText="City, ST  (e.g. Charleston, SC)" />
+                                       </children>
+                                    </VBox>
+                                 </children>
+                              </HBox>
+
+                              <HBox spacing="12.0">
+                                 <children>
+                                    <VBox spacing="6.0" HBox.hgrow="ALWAYS" prefWidth="0.0">
+                                       <children>
+                                          <Label text="Category" styleClass="field-label" />
+                                          <HBox spacing="8.0">
+                                             <children>
+                                                <ToggleButton text="1" styleClass="chip" toggleGroup="$categoryGroup" userData="1" prefWidth="52.0" />
+                                                <ToggleButton text="2" styleClass="chip" toggleGroup="$categoryGroup" userData="2" prefWidth="52.0" />
+                                                <ToggleButton text="3" styleClass="chip" toggleGroup="$categoryGroup" userData="3" prefWidth="52.0" />
+                                                <ToggleButton text="4" styleClass="chip" toggleGroup="$categoryGroup" userData="4" prefWidth="52.0" />
+                                                <ToggleButton text="5" styleClass="chip" toggleGroup="$categoryGroup" userData="5" prefWidth="52.0" />
+                                             </children>
+                                          </HBox>
+                                       </children>
+                                    </VBox>
+                                    <VBox spacing="6.0" HBox.hgrow="ALWAYS" prefWidth="0.0">
+                                       <children>
+                                          <Label text="Status" styleClass="field-label" />
+                                          <HBox spacing="8.0">
+                                             <children>
+                                                <ToggleButton text="Incoming" styleClass="chip" toggleGroup="$statusGroup" userData="INCOMING" />
+                                                <ToggleButton text="In progress" styleClass="chip" toggleGroup="$statusGroup" userData="IN_PROGRESS" />
+                                                <ToggleButton text="Over" styleClass="chip" toggleGroup="$statusGroup" userData="OVER" />
+                                             </children>
+                                          </HBox>
+                                       </children>
+                                    </VBox>
+                                 </children>
+                              </HBox>
+
+                              <VBox spacing="8.0">
+                                 <children>
+                                    <Label text="Predicted path (in order)" styleClass="field-label" />
+                                    <VBox fx:id="pathList" spacing="6.0" maxWidth="560.0" />
+                                    <HBox spacing="8.0" maxWidth="560.0">
+                                       <children>
+                                          <TextField fx:id="pathField" promptText="Add a path point: City, ST" HBox.hgrow="ALWAYS" onAction="#addPathPoint" />
+                                          <Button text="+ Add" styleClass="secondary" onAction="#addPathPoint" />
+                                       </children>
+                                    </HBox>
+                                 </children>
+                              </VBox>
+
+                              <VBox spacing="8.0">
+                                 <children>
+                                    <Label text="Areas already affected" styleClass="field-label" />
+                                    <FlowPane fx:id="areaChips" hgap="8.0" vgap="8.0" />
+                                    <HBox spacing="8.0" maxWidth="560.0">
+                                       <children>
+                                          <TextField fx:id="areaField" promptText="Add an affected area: City, ST" HBox.hgrow="ALWAYS" onAction="#addArea" />
+                                          <Button text="+ Add" styleClass="secondary" onAction="#addArea" />
+                                       </children>
+                                    </HBox>
+                                 </children>
+                              </VBox>
+
+                              <Label fx:id="errorLabel" styleClass="error-label" wrapText="true" />
+                           </children>
+                        </VBox>
+
+                        <VBox spacing="20.0" prefWidth="380.0" minWidth="340.0">
+                           <children>
+                              <VBox spacing="10.0" styleClass="card">
+                                 <children>
+                                    <Label text="When you save" styleClass="h3" />
+                                    <Label fx:id="reachLabel" styleClass="text-secondary" wrapText="true" />
+                                    <Button text="Send an alert" styleClass="link" onAction="#goAlerts" />
+                                 </children>
+                              </VBox>
+                              <VBox spacing="8.0" styleClass="card">
+                                 <children>
+                                    <Label text="Tips" styleClass="h3" />
+                                    <Label text="Type places as City, ST, like Summerville, SC. Users count as affected when they live in a place on the storm's path or in an area it has hit." styleClass="text-secondary" wrapText="true" />
+                                    <Label text="When you move the storm, its new location is added to the areas affected and taken off the path." styleClass="text-secondary" wrapText="true" />
+                                 </children>
+                              </VBox>
+                           </children>
+                        </VBox>
+                     </children>
+                  </HBox>
+               </children>
+            </VBox>
+         </content>
+      </ScrollPane>
+   </center>
+</BorderPane>

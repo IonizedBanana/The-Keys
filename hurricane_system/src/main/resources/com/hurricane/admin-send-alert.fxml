@@ -1,51 +1,134 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextArea?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Font?>
 
+<!-- Send an alert to everyone who lives in the places you pick -->
 <BorderPane xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.controllers.AdminSendAlertController">
+   <fx:define>
+      <ToggleGroup fx:id="levelGroup" />
+   </fx:define>
    <top>
       <fx:include fx:id="nav" source="nav.fxml" />
    </top>
    <center>
       <ScrollPane fitToWidth="true">
          <content>
-            <VBox prefHeight="200.0" prefWidth="100.0">
+            <VBox spacing="20.0">
+               <padding>
+                  <Insets bottom="40.0" left="48.0" right="48.0" top="32.0" />
+               </padding>
                <children>
-                  <Region prefHeight="89.0" prefWidth="632.0" />
-                  <HBox prefHeight="85.0" prefWidth="632.0">
+                  <VBox spacing="6.0">
                      <children>
-                        <Label text="Send Alert">
-                           <font>
-                              <Font size="20.0" />
-                           </font>
-                        </Label>
-                        <HBox prefHeight="100.0" prefWidth="200.0" />
+                        <Label text="Send Alert" styleClass="h1" />
+                        <Label text="Only users who live in the places you pick will get this alert. It shows at the top of their home screen." styleClass="text-secondary" />
                      </children>
-                  </HBox>
-                  <HBox prefHeight="100.0" prefWidth="200.0">
+                  </VBox>
+
+                  <Label fx:id="messageLabel" wrapText="true" />
+
+                  <HBox spacing="20.0" alignment="TOP_LEFT">
                      <children>
-                        <Label text="City" />
-                        <TextField fx:id="cityField" />
-                        <Region prefHeight="100.0" prefWidth="39.0" />
-                        <Label text="State" />
-                        <TextField fx:id="stateField" prefHeight="26.0" prefWidth="55.0" />
-                     </children>
-                  </HBox>
-                  <HBox prefHeight="100.0" prefWidth="200.0">
-                     <children>
-                        <Label text="Message" />
-                        <TextField fx:id="messageField" />
-                        <Region prefHeight="200.0" prefWidth="200.0" />
-                        <Button fx:id="sendButton" mnemonicParsing="false" onAction="#send" text="Send" />
-                        <Button fx:id="backButton" mnemonicParsing="false" onAction="#back" text="Back" />
+                        <VBox spacing="14.0" styleClass="card" HBox.hgrow="ALWAYS" prefWidth="0.0">
+                           <children>
+                              <VBox spacing="6.0">
+                                 <children>
+                                    <Label text="Affected locations" styleClass="field-label" />
+                                    <FlowPane fx:id="placeBox" hgap="6.0" vgap="6.0" styleClass="chip-field" />
+                                    <Label text="Type a place as City, ST and press Enter." styleClass="caption" />
+                                 </children>
+                              </VBox>
+
+                              <HBox spacing="12.0">
+                                 <children>
+                                    <VBox spacing="6.0" HBox.hgrow="ALWAYS" prefWidth="0.0">
+                                       <children>
+                                          <Label text="Related hurricane" styleClass="field-label" />
+                                          <ComboBox fx:id="stormBox" maxWidth="Infinity" />
+                                          <Button fx:id="usePathButton" text="+ Add this storm's path and affected areas" styleClass="link" onAction="#useStormPlaces" />
+                                       </children>
+                                    </VBox>
+                                    <VBox spacing="6.0" HBox.hgrow="ALWAYS" prefWidth="0.0">
+                                       <children>
+                                          <Label text="Level" styleClass="field-label" />
+                                          <HBox spacing="8.0">
+                                             <children>
+                                                <ToggleButton text="Info" styleClass="chip" toggleGroup="$levelGroup" userData="info" prefWidth="90.0" />
+                                                <ToggleButton text="Warning" styleClass="chip" toggleGroup="$levelGroup" userData="warning" prefWidth="90.0" />
+                                                <ToggleButton text="Urgent" styleClass="chip" toggleGroup="$levelGroup" userData="urgent" prefWidth="90.0" />
+                                             </children>
+                                          </HBox>
+                                       </children>
+                                    </VBox>
+                                 </children>
+                              </HBox>
+
+                              <VBox spacing="6.0">
+                                 <children>
+                                    <Label text="Title" styleClass="field-label" />
+                                    <TextField fx:id="titleField" promptText="e.g. Mandatory evacuation for Zone A" />
+                                 </children>
+                              </VBox>
+
+                              <VBox spacing="6.0">
+                                 <children>
+                                    <Label text="Message" styleClass="field-label" />
+                                    <TextArea fx:id="messageArea" promptText="What should people do, and by when?" wrapText="true" prefRowCount="4" />
+                                 </children>
+                              </VBox>
+
+                              <Label fx:id="errorLabel" styleClass="error-label" wrapText="true" />
+
+                              <HBox alignment="CENTER_LEFT" spacing="12.0">
+                                 <children>
+                                    <Label fx:id="reachLabel" styleClass="text-secondary" />
+                                    <Region HBox.hgrow="ALWAYS" />
+                                    <Button text="Save Draft" styleClass="secondary" onAction="#saveDraft" />
+                                    <Button fx:id="sendButton" text="Send Alert" onAction="#send" />
+                                 </children>
+                              </HBox>
+                           </children>
+                        </VBox>
+
+                        <VBox spacing="20.0" prefWidth="400.0" minWidth="360.0">
+                           <children>
+                              <VBox spacing="10.0" styleClass="card">
+                                 <children>
+                                    <Label text="What users will see" styleClass="caption" />
+                                    <VBox fx:id="preview" spacing="6.0" styleClass="alert-preview">
+                                       <children>
+                                          <Label fx:id="previewTitle" styleClass="h3" wrapText="true" />
+                                          <Label fx:id="previewBody" styleClass="text-secondary" wrapText="true" />
+                                          <Label fx:id="previewFooter" styleClass="caption" />
+                                       </children>
+                                    </VBox>
+                                 </children>
+                              </VBox>
+                              <VBox spacing="4.0" styleClass="card">
+                                 <children>
+                                    <Label text="Recently sent" styleClass="h3">
+                                       <VBox.margin>
+                                          <Insets bottom="6.0" />
+                                       </VBox.margin>
+                                    </Label>
+                                    <VBox fx:id="recentList" />
+                                 </children>
+                              </VBox>
+                           </children>
+                        </VBox>
                      </children>
                   </HBox>
                </children>
